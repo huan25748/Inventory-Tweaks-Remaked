@@ -1,0 +1,33 @@
+# neoforge.mods.toml for Inventory Tweaks (1.21.1 port)
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+logoFile="inventorytweaksremaked.png"
+authors="Jimeo Wan, kobata, IMarvinTPA, huan25748"
+credits="Ported to NeoForge 1.21.1"
+description='''
+Inventory Tweaks Remaked: automatic inventory sorting, chest sorting, item shortcuts, auto-refill and item rules.
+
+Press R (configurable in the Controls screen) to sort your inventory, use the middle mouse button to sort chests,
+and hold the configured keys while clicking a slot to move items around.
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    # Lowest NeoForge 1.21.1 build we support (was pinned to the compile version, which locked out older 21.1.x builds).
+    versionRange="[21.1.0,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="CLIENT"
