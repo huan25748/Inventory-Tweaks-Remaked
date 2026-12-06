@@ -267,6 +267,7 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
     <table>
       <tr><th>ローダー</th><th>ゲームバージョン</th><th>jar ファイル名</th></tr>
       <tr><td>Fabric</td><td>1.20.1</td><td><code>inventorytweaksremaked-fabric-1.20.1-&lt;mod version&gt;.jar</code></td></tr>
+      <tr><td>Fabric</td><td>1.19.2</td><td><code>inventorytweaksremaked-fabric-1.19.2-&lt;mod version&gt;.jar</code></td></tr>
       <tr><td>Fabric</td><td>1.21 / 1.21.1 / 1.21.3 / 1.21.4 / 1.21.5 / 1.21.8 / 1.21.10 / 1.21.11</td><td><code>inventorytweaksremaked-fabric-&lt;version&gt;-&lt;mod version&gt;.jar</code></td></tr>
       <tr><td>Fabric</td><td>26.1.2 / 26.2</td><td><code>inventorytweaksremaked-fabric-&lt;version&gt;-&lt;mod version&gt;.jar</code></td></tr>
       <tr><td>Fabric</td><td>26.3</td><td><code>inventorytweaksremaked-fabric-&lt;version&gt;-&lt;mod version&gt;.jar</code></td></tr>
@@ -318,7 +319,7 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
     </div>
 
     <h2 id="keys">ショートカット</h2>
-    <p>既定のキー割り当ては次のとおりです。インベントリの「…」メニュー、または <code>config/InvTweaks/InvTweaks.cfg</code> で変更できます。</p>
+    <p>整理キー（既定は R）は Minecraft のキー設定なので「オプション → 操作」で変更します。修飾キーによるショートカットは現在 <code>config/InvTweaks/InvTweaks.cfg</code> を直接編集する必要があり、「…」メニューは機能のオン・オフのみでキー変更はできません。</p>
     <table>
       <tr><th>操作</th><th>既定キー</th><th>説明</th></tr>
       <tr><td>カーソル位置を並べ替え</td><td><kbd>R</kbd></td><td>インベントリを開かずゲーム中いつでも使える</td></tr>
@@ -345,9 +346,9 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
       <tr><th>設定項目</th><th>既定</th><th>説明</th></tr>
       <tr><td><code>enableAutoRefill</code></td><td>true</td><td>自動補充のマスタースイッチ</td></tr>
       <tr><td><code>autoRefillBeforeBreak</code></td><td>false</td><td>ツールが完全に壊れる<em>前</em>に交換する</td></tr>
-      <tr><td><code>autoRefillDamageThreshhold</code></td><td>5</td><td>残り耐久がこの値を下回ったら交換</td></tr>
+      <tr><td><code>autoRefillDamageThreshhold</code></td><td>5</td><td>「壊れる前に交換」が有効なとき、残り耐久がこの値を下回ったら交換</td></tr>
     </table>
-    <p>補充対象はルールファイルの <code>autorefill</code> 行で決まります。<code>FROZEN</code> の枠は自動補充の対象外です。</p>
+    <p>補充対象はルールファイルの <code>autorefill</code> 行で決まります。自動補充は手に持っている枠だけを扱い、インベントリの並びは変えません。</p>
 
     <h2 id="files">設定ファイル</h2>
     <p>すべて <code>config/InvTweaks/</code> にあります:</p>
@@ -357,7 +358,7 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
       <tr><td><code>InvTweaksRules.txt</code></td><td>並べ替えルールとプロファイル</td></tr>
       <tr><td><code>InvTweaksTree.txt</code></td><td>アイテム分類ツリー（中身は XML）</td></tr>
       <tr><td><code>trees/*.tree</code></td><td>追加のツリー断片。起動時に本体へ統合</td></tr>
-      <tr><td><code>InvTweaksCompatibility.xml</code></td><td>任意。他 MOD のコンテナ互換情報</td></tr>
+      <tr><td><code>InvTweaksCompatibility.xml</code></td><td>任意のコンテナ互換ルール（1.21.1 / 26.3 のみ）</td></tr>
     </table>
     <div class="tip">
       <span class="label">ヒント</span>
@@ -402,7 +403,7 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
     <table>
       <tr><th>書式</th><th>効果</th></tr>
       <tr><td><code>&lt;target&gt; LOCKED</code></td><td>他のアイテムを入れない。より具体的な指定が優先される（<code>D LOCKED</code> は <code>D1 torch</code> に上書きされる）</td></tr>
-      <tr><td><code>&lt;target&gt; FROZEN</code></td><td>枠内のアイテムは並べ替えでも自動補充でも一切動かない</td></tr>
+      <tr><td><code>&lt;target&gt; FROZEN</code></td><td>枠内のアイテムは並べ替え時に一切動かない</td></tr>
       <tr><td><code>autorefill &lt;keyword&gt;</code></td><td>キーワードに一致するアイテムだけ自動補充（省略時はすべて）</td></tr>
     </table>
 
@@ -453,11 +454,10 @@ autorefill tool</code></pre>
     <p>1 行は <code>&lt;対象&gt; &lt;キーワード&gt;</code>。対象は範囲、キーワードはアイテムツリーのカテゴリ名です。</p>
     <h3>優先度と上書き</h3>
     <ul>
-      <li>既定の優先度は 0、同じルール内では先に書いた行が先に実行されます</li>
+      <li>数値の優先度はありません。優先度は対象範囲で決まります</li>
       <li>単一スロット（<code>D1 torch</code>）は行全体（<code>D torch</code>）や列全体より優先</li>
-      <li>同程度の具体性なら後に書いたルールが上書き</li>
-      <li><code>LOCKED</code> は「新しく置かない」だけで、より具体的なルールは置けます</li>
-      <li><code>FROZEN</code> は最優先で、整理も自動補給も触りません</li>
+            <li><code>LOCKED</code> は「新しく置かない」だけで、より具体的なルールは置けます</li>
+      <li><code>FROZEN</code> は最優先で、並べ替え時にその枠を一切触りません</li>
     </ul>
     <h3>コメントと空行</h3>
     <p><code>#</code> で始まる行はコメント、空行は無視されます。</p>
@@ -548,14 +548,15 @@ A1-C9 decorationBlocks</code></pre>
     <p>追加の <code>.tree</code> ファイルを <code>config/InvTweaks/trees/</code> に置くと拡張できます。同名カテゴリは統合され、新しいノードは末尾に追加されます。</p>
 
     <h2 id="compat">コンテナ互換性（InvTweaksCompatibility.xml）</h2>
-    <p>既定では存在しません。必要になったら作成します。どのコンテナにボタンを出すかを指定できます:</p>
+    <p><strong>1.21.1</strong> と <strong>26.3</strong>（NeoForge / Fabric、1.2.1 以降）はこの任意ファイルを読みます。それ以前のリリースは無視します。場所は <code>config/InvTweaks/InvTweaksCompatibility.xml</code> で、起動時に読み込み、編集後はゲーム内で設定を再読み込みすれば反映されます:</p>
     <pre><code>&lt;root&gt;
-  &lt;!-- チェスト扱い: 並べ替えボタンを表示 --&gt;
-  &lt;chest class="mod.container.MyChestContainer" row_size="9" large_chest="false"/&gt;
-  &lt;!-- 通常コンテナ扱い: 設定ボタンだけ --&gt;
-  &lt;inventory class="mod.container.MyInventoryContainer" disable_buttons="false"/&gt;
+  &lt;!-- チェスト扱い: 並べ替えボタンを表示、1 行 9 枠 --&gt;
+  &lt;chest class="mod.container.MyChestContainer" row_size="9" large_chest="false" disable_buttons="false"/&gt;
+  &lt;!-- 通常コンテナ扱い: 並べ替えボタンを出さない --&gt;
+  &lt;inventory class="mod.container.MyInventoryContainer" disable_buttons="true"/&gt;
 &lt;/root&gt;</code></pre>
-    <p>表現できるのは最小限の情報だけで、すべての MOD で動く保証はありません。挙動がおかしい場合はまず MOD 作者へ API 対応を相談してください。</p>
+    <p><code>class</code> は画面クラスの完全名または単純名で、親クラスまで順に照合します。タグでチェスト（<code>chest</code>）か通常コンテナ（<code>inventory</code>）かを決めます。<code>row_size</code> はそのコンテナを並べ替えるときの 1 行の枠数、<code>disable_buttons</code> を true にするとその画面のボタンをすべて隠します。<code>large_chest</code> は旧ファイルとの互換のため受け付けますが、このバージョンではボタン配置を変えません。</p>
+    <p>ファイルが無い場合はスロット構成から自動判定します。プレイヤーのインベントリ枠は所属インベントリで判断し、チェスト領域は最初のプレイヤー枠より前、末尾のアップグレード・フィルター・プレビュー枠は対象外です。</p>
 
     <h2 id="sorting-advanced">高度な整理動作</h2>
     <p>R キーと中軸クリックの基本動作に加え、整理には固定されたルールがあります。</p>
@@ -564,7 +565,7 @@ A1-C9 decorationBlocks</code></pre>
       <tr><th>カーソル位置</th><th>整理対象</th></tr>
       <tr><td>コンテナ内</td><td>コンテナのみ（プレイヤーインベントリは動かない）</td></tr>
       <tr><td>インベントリ / ホットバー</td><td>インベントリのみ</td></tr>
-      <tr><td>クラフト入力</td><td>同種アイテムを均等に分配（整理ではない）</td></tr>
+      <tr><td>クラフト入力</td><td>コンテナとインベントリをまとめて整理</td></tr>
       <tr><td>GUI の空白など</td><td>コンテナとインベントリを別々に整理</td></tr>
       <tr><td>コンテナを開いていない</td><td>インベントリのみ</td></tr>
     </table>
@@ -605,7 +606,7 @@ A1-C9 decorationBlocks</code></pre>
       <tr><td><code>shortcutKeyDrop</code></td><td>LALT, RALT</td><td>ドロップ</td></tr>
       <tr><td><code>enableToolTipTreePath</code></td><td>false</td><td>ツールチップにツリー上の位置を表示</td></tr>
       <tr><td><code>enableSounds</code></td><td>true</td><td>整理時にクリック音</td></tr>
-      <tr><td><code>enableServerItemSwap</code></td><td>false</td><td>ホットバー交換をサーバーに任せる</td></tr>
+      <tr><td><code>enableServerItemSwap</code></td><td>false</td><td>ホットバー移動をバニラの SWAP クリックで行い、サーバーに交換させる（1.21.1 / 26.3 のみ）</td></tr>
       <tr><td><code>enableConfigLoadedMesssage</code></td><td>false</td><td>設定読み込み時にチャットへ表示</td></tr>
       <tr><td><code>version</code></td><td>自動</td><td>設定の対応バージョン（編集しない）</td></tr>
     </table>
@@ -614,16 +615,15 @@ A1-C9 decorationBlocks</code></pre>
     <ul>
       <li>動作するのは手に持っているスロットのみ。ホットバーの並びは変えません</li>
       <li><code>enableAutoRefill=false</code> で無効、<code>autoRefillBeforeBreak=true</code> で破損前に交換</li>
-      <li><code>autoRefillDamageThreshhold</code> が大きいほど早く交換（道具のみ）</li>
+      <li><code>autoRefillDamageThreshhold</code> は <code>autoRefillBeforeBreak=true</code> のときだけ有効です。大きいほど早く交換（道具のみ）</li>
       <li><code>autorefill &lt;キーワード&gt;</code> で対象を限定できます</li>
-      <li><code>FROZEN</code> のスロットは供給元にもなりません</li>
     </ul>
 
     <h2 id="mp">マルチプレイとサーバー</h2>
     <p>本 MOD はクライアント専用です。整理はクリックのシミュレーションなので、サーバー側に MOD は不要です。</p>
     <ul>
       <li>クリック速度制限や AntiCheat があると大きな整理が拒否される場合があります。数回に分けてください</li>
-      <li>ホットバー交換を検証するサーバーでは <code>enableServerItemSwap=true</code></li>
+      <li>ホットバー交換を検証するサーバーでは、1.21.1 / 26.3 で <code>enableServerItemSwap</code> を有効にすると交換がバニラの SWAP クリックになります</li>
       <li>設定・ルール・ツリーはクライアントの <code>config/InvTweaks/</code> にのみ保存されます</li>
     </ul>
 
@@ -631,11 +631,13 @@ A1-C9 decorationBlocks</code></pre>
     <table>
       <tr><th>ゲーム</th><th>ローダー</th><th>Java</th><th>備考</th></tr>
       <tr><td>1.20.1</td><td>Forge 47.x / NeoForge</td><td>17</td><td>同一 jar が Forge と NeoForge の両方に対応</td></tr>
+      <tr><td>1.19.2</td><td>Fabric</td><td>17</td><td>PoseStack 描画を使用</td></tr>
       <tr><td>1.21 – 1.21.11</td><td>NeoForge 21.x / Fabric</td><td>21</td><td>マイナーごとに個別配布</td></tr>
       <tr><td>26.1.2 / 26.2</td><td>NeoForge 26.x / Fabric</td><td>25</td><td>新しい GUI 描画 API を使用</td></tr>
       <tr><td>26.3</td><td>NeoForge 26.x / Fabric</td><td>25</td><td>ファイル/リンクを開く処理を修正</td></tr>
     </table>
     <p>ファイル名は <code>inventorytweaksremaked-&lt;loader&gt;-&lt;mc version&gt;-&lt;mod version&gt;.jar</code> です。マイナー違いは起動時にクラス不足エラーになります。</p>
+    <p><strong>機能差:</strong>コンテナ互換ファイル（<code>InvTweaksCompatibility.xml</code>）と <code>enableServerItemSwap</code> は <strong>1.2.1</strong> の <strong>1.21.1</strong> と <strong>26.3</strong> の jar にのみ含まれます。他のバージョンはこのファイルを無視し、スイッチも効果ありません。</p>
 
     <h2 id="troubleshooting">トラブルシューティング</h2>
     <table>
@@ -644,7 +646,7 @@ A1-C9 decorationBlocks</code></pre>
       <tr><td>チャットに「Mod 无法工作…」</td><td>既定設定リソースの欠落。<code>config/InvTweaks/</code> を削除して再起動</td></tr>
       <tr><td>R キーが効かない</td><td>キー競合、整理できない画面、カーソルがスロット上か</td></tr>
       <tr><td>中ボタンが効かない</td><td><code>enableMiddleClick</code>、他 MOD が中ボタンを奪っていないか</td></tr>
-      <tr><td>ボタンが出ない</td><td>未対応コンテナ。互換 XML や MOD のスロット API を確認</td></tr>
+      <tr><td>ボタンが出ない</td><td>まず互換ファイルの <code>disable_buttons="true"</code> を確認してください。無ければスロット構成を認識できていません。コンテナ MOD 名と <code>logs/latest.log</code> を添えて報告してください</td></tr>
       <tr><td>ルールが効かない</td><td>キーワードの綴り、優先度、ツリー分類。<code>enableToolTipTreePath</code> で確認</td></tr>
       <tr><td>別セクションへ移動してしまう</td><td>1.2.0 以降を使用。再現する場合は <code>logs/latest.log</code> とコンテナ MOD 名を添えて報告</td></tr>
     </table>
@@ -656,7 +658,7 @@ A1-C9 decorationBlocks</code></pre>
       <tr><td>プロファイル</td><td><code>名前:</code> で区切るルールセット。R + 数字で切替</td></tr>
       <tr><td>アイテムツリー</td><td>アイテムの分類と順序を定義するファイル</td></tr>
       <tr><td>LOCKED</td><td>そのスロットには新しく置かない（より具体的なルールは可）</td></tr>
-      <tr><td>FROZEN</td><td>そのスロットは整理も自動補給も触らない</td></tr>
+      <tr><td>FROZEN</td><td>そのスロットは整理時に触らない</td></tr>
       <tr><td>自動補給</td><td>手持ちが尽きる前にインベントリから補充する機能</td></tr>
     </table>
 
@@ -674,7 +676,7 @@ A1-C9 decorationBlocks</code></pre>
     <h3>MOD アイテムが思い通りに並ばない</h3>
     <p><code>InvTweaksTree.txt</code> を編集し、<code>id</code> を使って希望のカテゴリへ追加してください。id が分からないときは <kbd>F3</kbd> + <kbd>H</kbd> で詳細ツールチップを有効にし、アイテムにカーソルを合わせると確認できます。</p>
     <h3>リソースパックでアイコンが変になる</h3>
-    <p>既定ではバニラのボタン画像で描画します。リソースパックに <code>assets/inventorytweaks/textures/gui/button10px.png</code> を入れると差し替えられます。</p>
+    <p>ボタンはテクスチャではなく、コードで 1 ピクセルずつ描いています。通常・ホバー・無効の 3 状態それぞれに 10×10 の色テーブルがあり、1.12 のバニラボタンから採取したものです。差し替えられる PNG は存在せず、リソースパックでも変更できません。見た目を変えるにはソースの色テーブルを編集する必要があります。</p>
   </main>
 
   <aside class="toc">

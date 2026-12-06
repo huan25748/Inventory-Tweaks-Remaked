@@ -267,6 +267,7 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
     <table>
       <tr><th>Загрузчик</th><th>Версия игры</th><th>Имя jar</th></tr>
       <tr><td>Fabric</td><td>1.20.1</td><td><code>inventorytweaksremaked-fabric-1.20.1-&lt;mod version&gt;.jar</code></td></tr>
+      <tr><td>Fabric</td><td>1.19.2</td><td><code>inventorytweaksremaked-fabric-1.19.2-&lt;mod version&gt;.jar</code></td></tr>
       <tr><td>Fabric</td><td>1.21 / 1.21.1 / 1.21.3 / 1.21.4 / 1.21.5 / 1.21.8 / 1.21.10 / 1.21.11</td><td><code>inventorytweaksremaked-fabric-&lt;версия&gt;-&lt;mod version&gt;.jar</code></td></tr>
       <tr><td>Fabric</td><td>26.1.2 / 26.2</td><td><code>inventorytweaksremaked-fabric-&lt;версия&gt;-&lt;mod version&gt;.jar</code></td></tr>
       <tr><td>Fabric</td><td>26.3</td><td><code>inventorytweaksremaked-fabric-&lt;версия&gt;-&lt;mod version&gt;.jar</code></td></tr>
@@ -319,7 +320,7 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
     </div>
 
     <h2 id="keys">Горячие клавиши</h2>
-    <p>Клавиши по умолчанию перечислены ниже. Их можно изменить через меню «…» в инвентаре или в <code>config/InvTweaks/InvTweaks.cfg</code>.</p>
+    <p>Клавиша сортировки (по умолчанию R) — это привязка Minecraft, меняйте её в «Настройки → Управление». Сочетания с модификаторами пока настраиваются только в <code>config/InvTweaks/InvTweaks.cfg</code>; меню «…» лишь включает функции и не переназначает клавиши.</p>
     <table>
       <tr><th>Действие</th><th>Клавиша</th><th>Примечание</th></tr>
       <tr><td>Сортировать область под курсором</td><td><kbd>R</kbd></td><td>Работает в игре без открытия инвентаря</td></tr>
@@ -346,9 +347,9 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
       <tr><th>Параметр</th><th>По умолчанию</th><th>Описание</th></tr>
       <tr><td><code>enableAutoRefill</code></td><td>true</td><td>Общий выключатель</td></tr>
       <tr><td><code>autoRefillBeforeBreak</code></td><td>false</td><td>Менять инструмент <em>до</em> полной поломки</td></tr>
-      <tr><td><code>autoRefillDamageThreshhold</code></td><td>5</td><td>Менять при остатке прочности ниже этого значения</td></tr>
+      <tr><td><code>autoRefillDamageThreshhold</code></td><td>5</td><td>При включённой замене «до поломки» менять, когда остаток прочности ниже этого значения</td></tr>
     </table>
-    <p>Какие предметы пополняются, задаёт строка <code>autorefill</code> в файле правил; ячейки <code>FROZEN</code> в автопополнении не участвуют.</p>
+    <p>Какие предметы пополняются, задаёт строка <code>autorefill</code> в файле правил. Автопополнение работает только с ячейкой в руке и не переставляет остальной инвентарь.</p>
 
     <h2 id="files">Файлы конфигурации</h2>
     <p>Всё находится в <code>config/InvTweaks/</code>:</p>
@@ -358,7 +359,7 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
       <tr><td><code>InvTweaksRules.txt</code></td><td>Правила сортировки и профили</td></tr>
       <tr><td><code>InvTweaksTree.txt</code></td><td>Дерево категорий (содержимое XML)</td></tr>
       <tr><td><code>trees/*.tree</code></td><td>Дополнительные фрагменты, объединяемые при запуске</td></tr>
-      <tr><td><code>InvTweaksCompatibility.xml</code></td><td>Необязательно: совместимость контейнеров</td></tr>
+      <tr><td><code>InvTweaksCompatibility.xml</code></td><td>Необязательные правила контейнеров (только 1.21.1 / 26.3)</td></tr>
     </table>
     <div class="tip">
       <span class="label">СОВЕТ</span>
@@ -403,7 +404,7 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
     <table>
       <tr><th>Синтаксис</th><th>Эффект</th></tr>
       <tr><td><code>&lt;область&gt; LOCKED</code></td><td>Другие предметы туда не попадут; более точная область отменяет это (<code>D LOCKED</code> перекрывается <code>D1 torch</code>)</td></tr>
-      <tr><td><code>&lt;область&gt; FROZEN</code></td><td>Предметы в этих ячейках не двигаются ни при сортировке, ни при автопополнении</td></tr>
+      <tr><td><code>&lt;область&gt; FROZEN</code></td><td>Предметы в этих ячейках не двигаются при сортировке</td></tr>
       <tr><td><code>autorefill &lt;ключевое слово&gt;</code></td><td>Пополнять только подходящие предметы (если не указано — все)</td></tr>
     </table>
 
@@ -454,9 +455,9 @@ autorefill tool</code></pre>
     <p>Каждая строка — <code>&lt;цель&gt; &lt;ключевое слово&gt;</code>. Чем конкретнее правило, тем выше приоритет.</p>
     <h3>Приоритет и переопределение</h3>
     <ul>
-      <li>Приоритет по умолчанию 0; конкретный слот важнее строки/столбца</li>
+      <li>Числового приоритета нет; конкретный слот важнее строки/столбца</li>
       <li><code>LOCKED</code> запрещает новые предметы, но более точное правило может положить предмет</li>
-      <li><code>FROZEN</code> абсолютен: ни сортировка, ни автопополнение</li>
+      <li><code>FROZEN</code> абсолютен: при сортировке ячейка не трогается</li>
     </ul>
     <h3>Комментарии</h3>
     <p>Строки, начинающиеся с <code>#</code>, — комментарии; пустые строки игнорируются.</p>
@@ -546,14 +547,15 @@ A1-C9 decorationBlocks</code></pre>
     <p>Дополнительные <code>.tree</code> файлы в <code>config/InvTweaks/trees/</code> расширяют дерево; одноимённые категории объединяются.</p>
 
     <h2 id="compat">Совместимость контейнеров (InvTweaksCompatibility.xml)</h2>
-    <p>По умолчанию файла нет; создайте его при необходимости. Он указывает, у каких контейнеров показывать кнопки:</p>
+    <p><strong>1.21.1</strong> и <strong>26.3</strong> (NeoForge и Fabric, начиная с 1.2.1) читают этот необязательный файл; более старые выпуски его игнорируют. Положите его в <code>config/InvTweaks/InvTweaksCompatibility.xml</code> — он читается при запуске, а после правки достаточно перезагрузить конфиг в игре:</p>
     <pre><code>&lt;root&gt;
-  &lt;!-- как сундук: кнопки сортировки --&gt;
-  &lt;chest class="mod.container.MyChestContainer" row_size="9" large_chest="false"/&gt;
-  &lt;!-- как обычный контейнер: только кнопка настроек --&gt;
-  &lt;inventory class="mod.container.MyInventoryContainer" disable_buttons="false"/&gt;
+  &lt;!-- как сундук: кнопки сортировки, 9 слотов в строке --&gt;
+  &lt;chest class="mod.container.MyChestContainer" row_size="9" large_chest="false" disable_buttons="false"/&gt;
+  &lt;!-- как обычный контейнер: без кнопок сортировки --&gt;
+  &lt;inventory class="mod.container.MyInventoryContainer" disable_buttons="true"/&gt;
 &lt;/root&gt;</code></pre>
-    <p>Он передаёт лишь базовую информацию и работает не со всеми модами; при проблемах с контейнером сначала обратитесь к автору мода за поддержкой API.</p>
+    <p><code>class</code> принимает полное или простое имя класса экрана и проверяется с подъёмом по родительским классам. Тег выбирает обработку как сундука (<code>chest</code>) или как обычного контейнера (<code>inventory</code>). <code>row_size</code> — число слотов в строке при сортировке этого контейнера, а <code>disable_buttons</code> со значением true скрывает все кнопки на этом экране. <code>large_chest</code> принимается для старых файлов, но в этой версии не меняет расположение кнопок.</p>
+    <p>Без файла контейнеры распознаются по раскладке слотов: слоты игрока — по инвентарю, зона сундука — всё до первого слота игрока, а слоты улучшений, фильтров и предпросмотра в конце не участвуют в сортировке.</p>
 
     <h2 id="sorting-advanced">Расширенное поведение сортировки</h2>
     <p>Помимо R и средней кнопки, сортировка подчиняется фиксированным правилам, которые объясняют большинство неожиданных перемещений.</p>
@@ -562,7 +564,7 @@ A1-C9 decorationBlocks</code></pre>
       <tr><th>Курсор</th><th>Что сортируется</th></tr>
       <tr><td>В контейнере</td><td>Только контейнер, инвентарь не трогается</td></tr>
       <tr><td>Инвентарь / хотбар</td><td>Только инвентарь</td></tr>
-      <tr><td>Сетка крафта</td><td>Равномерное распределение предметов (не сортировка)</td></tr>
+      <tr><td>Сетка крафта</td><td>Контейнер и инвентарь сортируются вместе</td></tr>
       <tr><td>Пустое место GUI</td><td>Контейнер и инвентарь по отдельности</td></tr>
       <tr><td>Контейнер не открыт</td><td>Только инвентарь</td></tr>
     </table>
@@ -604,7 +606,7 @@ A1-C9 decorationBlocks</code></pre>
       <tr><td><code>shortcutKeyDrop</code></td><td>LALT, RALT</td><td>Выбросить</td></tr>
       <tr><td><code>enableToolTipTreePath</code></td><td>false</td><td>Путь в дереве в подсказке (отладка)</td></tr>
       <tr><td><code>enableSounds</code></td><td>true</td><td>Звук кликов при сортировке</td></tr>
-      <tr><td><code>enableServerItemSwap</code></td><td>false</td><td>Обмен хотбара через сервер</td></tr>
+      <tr><td><code>enableServerItemSwap</code></td><td>false</td><td>Перемещение в хотбар ванильным SWAP-кликом, обмен выполняет сервер (только 1.21.1 / 26.3)</td></tr>
       <tr><td><code>enableConfigLoadedMesssage</code></td><td>false</td><td>Сообщение о загрузке конфига в чат</td></tr>
       <tr><td><code>version</code></td><td>авто</td><td>Версия мода; не менять</td></tr>
     </table>
@@ -613,16 +615,15 @@ A1-C9 decorationBlocks</code></pre>
     <ul>
       <li>Работает только с предметом в руке; хотбар не переставляет</li>
       <li><code>enableAutoRefill=false</code> отключает; <code>autoRefillBeforeBreak=true</code> меняет инструмент до поломки</li>
-      <li>Больший <code>autoRefillDamageThreshhold</code> — раньше замена; только инструменты</li>
+      <li><code>autoRefillDamageThreshhold</code> действует только при <code>autoRefillBeforeBreak=true</code>: больше значение — раньше замена, только инструменты</li>
       <li>Правила <code>autorefill &lt;ключевое слово&gt;</code> ограничивают предметы</li>
-      <li>Слоты <code>FROZEN</code> не служат источником</li>
     </ul>
 
     <h2 id="mp">Мультиплеер и серверы</h2>
     <p>Мод клиентский: сортировка имитирует обычные клики, серверу мод не нужен.</p>
     <ul>
       <li>Античит или лимит кликов может отклонить большую сортировку; сортируйте частями</li>
-      <li>Если сервер проверяет обмен хотбара, включите <code>enableServerItemSwap=true</code></li>
+      <li>Если сервер проверяет обмен хотбара, на 1.21.1 / 26.3 включите <code>enableServerItemSwap</code> — перемещение пойдёт ванильным SWAP-кликом</li>
       <li>Конфиги, правила и дерево хранятся в клиентском <code>config/InvTweaks/</code></li>
     </ul>
 
@@ -630,11 +631,13 @@ A1-C9 decorationBlocks</code></pre>
     <table>
       <tr><th>Игра</th><th>Загрузчик</th><th>Java</th><th>Примечания</th></tr>
       <tr><td>1.20.1</td><td>Forge 47.x / NeoForge</td><td>17</td><td>Один jar для Forge и NeoForge</td></tr>
+      <tr><td>1.19.2</td><td>Fabric</td><td>17</td><td>Рендеринг через PoseStack</td></tr>
       <tr><td>1.21 – 1.21.11</td><td>NeoForge 21.x / Fabric</td><td>21</td><td>Отдельно для каждой минорной версии</td></tr>
       <tr><td>26.1.2 / 26.2</td><td>NeoForge 26.x / Fabric</td><td>25</td><td>Новый API отрисовки GUI</td></tr>
       <tr><td>26.3</td><td>NeoForge 26.x / Fabric</td><td>25</td><td>Исправлено открытие файлов/ссылок</td></tr>
     </table>
     <p>Имя файла содержит всё: <code>inventorytweaksremaked-&lt;loader&gt;-&lt;mc version&gt;-&lt;mod version&gt;.jar</code>.</p>
+    <p><strong>Доступность функций:</strong> файл совместимости контейнеров (<code>InvTweaksCompatibility.xml</code>) и <code>enableServerItemSwap</code> есть только в jar <strong>1.2.1</strong> для <strong>1.21.1</strong> и <strong>26.3</strong>; остальные версии игнорируют файл, а переключатель не действует.</p>
 
     <h2 id="troubleshooting">Решение проблем</h2>
     <table>
@@ -643,7 +646,7 @@ A1-C9 decorationBlocks</code></pre>
       <tr><td>«Mod can't work because it couldn't find…»</td><td>Нет ресурса конфига по умолчанию; удалить <code>config/InvTweaks/</code> и перезапустить</td></tr>
       <tr><td>R не работает</td><td>Конфликт клавиш, экран не поддерживает сортировку, курсор не над слотом</td></tr>
       <tr><td>Средняя кнопка не работает</td><td><code>enableMiddleClick</code>; другой мод может перехватывать кнопку</td></tr>
-      <tr><td>Кнопок нет</td><td>Контейнер не поддерживается; проверьте XML совместимости</td></tr>
+      <tr><td>Кнопок нет</td><td>Сначала проверьте <code>disable_buttons="true"</code> в файле совместимости; если его нет — раскладка слотов не распознана, сообщите мод контейнера и приложите <code>logs/latest.log</code></td></tr>
       <tr><td>Правила не действуют</td><td>Опечатки, приоритет, дерево; включите <code>enableToolTipTreePath</code></td></tr>
       <tr><td>Предметы попадают в чужую секцию</td><td>Используйте 1.2.0+; иначе приложите <code>logs/latest.log</code> и имя мода контейнера</td></tr>
     </table>
@@ -655,7 +658,7 @@ A1-C9 decorationBlocks</code></pre>
       <tr><td>Профиль</td><td>Набор правил, вводимый <code>имя:</code>; переключение R + цифра</td></tr>
       <tr><td>Дерево предметов</td><td>Файл категорий и их порядка</td></tr>
       <tr><td>LOCKED</td><td>Слот не принимает новые предметы, кроме более точного правила</td></tr>
-      <tr><td>FROZEN</td><td>Слот не трогается вообще</td></tr>
+      <tr><td>FROZEN</td><td>Слот не трогается при сортировке</td></tr>
       <tr><td>Автопополнение</td><td>Автоматическое пополнение предмета в руке из инвентаря</td></tr>
     </table>
 
@@ -673,7 +676,7 @@ A1-C9 decorationBlocks</code></pre>
     <h3>Предметы из модов сортируются не так, как хочется</h3>
     <p>Отредактируйте <code>InvTweaksTree.txt</code> и добавьте предметы по <code>id</code> в нужную категорию. Чтобы узнать id, нажмите <kbd>F3</kbd> + <kbd>H</kbd> для расширенных подсказок и наведите курсор на предмет.</p>
     <h3>Иконки выглядят плохо с моим ресурспаком</h3>
-    <p>Кнопки рисуются ванильной текстурой. Добавьте в пак <code>assets/inventorytweaks/textures/gui/button10px.png</code>, чтобы заменить её.</p>
+    <p>Кнопки — не текстуры: они рисуются в коде попиксельно. Для каждого состояния (обычное, наведение, отключено) есть таблица цветов 10×10, снятая с ванильной кнопки 1.12. Заменяемого PNG нет, ресурспаки на них не влияют; изменить вид можно только правкой этих таблиц в исходниках.</p>
   </main>
 
   <aside class="toc">

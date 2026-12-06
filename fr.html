@@ -267,6 +267,7 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
     <table>
       <tr><th>Loader</th><th>Version du jeu</th><th>Nom du jar</th></tr>
       <tr><td>Fabric</td><td>1.20.1</td><td><code>inventorytweaksremaked-fabric-1.20.1-&lt;mod version&gt;.jar</code></td></tr>
+      <tr><td>Fabric</td><td>1.19.2</td><td><code>inventorytweaksremaked-fabric-1.19.2-&lt;mod version&gt;.jar</code></td></tr>
       <tr><td>Fabric</td><td>1.21 / 1.21.1 / 1.21.3 / 1.21.4 / 1.21.5 / 1.21.8 / 1.21.10 / 1.21.11</td><td><code>inventorytweaksremaked-fabric-&lt;version&gt;-&lt;mod version&gt;.jar</code></td></tr>
       <tr><td>Fabric</td><td>26.1.2 / 26.2</td><td><code>inventorytweaksremaked-fabric-&lt;version&gt;-&lt;mod version&gt;.jar</code></td></tr>
       <tr><td>Fabric</td><td>26.3</td><td><code>inventorytweaksremaked-fabric-&lt;version&gt;-&lt;mod version&gt;.jar</code></td></tr>
@@ -319,7 +320,7 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
     </div>
 
     <h2 id="keys">Raccourcis</h2>
-    <p>Voici les touches par défaut. Modifiez-les via le menu « … » de l'inventaire ou dans <code>config/InvTweaks/InvTweaks.cfg</code>.</p>
+    <p>La touche de tri (R par défaut) est une commande Minecraft : modifiez-la dans Options → Contrôles. Les raccourcis avec modificateurs se règlent pour l'instant uniquement dans <code>config/InvTweaks/InvTweaks.cfg</code> ; le menu « … » ne fait qu'activer ou désactiver des fonctions, sans changer les touches.</p>
     <table>
       <tr><th>Action</th><th>Touche par défaut</th><th>Remarques</th></tr>
       <tr><td>Trier la zone sous le curseur</td><td><kbd>R</kbd></td><td>Fonctionne partout en jeu, sans ouvrir l'inventaire</td></tr>
@@ -346,9 +347,9 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
       <tr><th>Option</th><th>Défaut</th><th>Description</th></tr>
       <tr><td><code>enableAutoRefill</code></td><td>true</td><td>Interrupteur principal</td></tr>
       <tr><td><code>autoRefillBeforeBreak</code></td><td>false</td><td>Remplace l'outil <em>avant</em> qu'il ne casse</td></tr>
-      <tr><td><code>autoRefillDamageThreshhold</code></td><td>5</td><td>Remplace quand la durabilité restante passe sous cette valeur</td></tr>
+      <tr><td><code>autoRefillDamageThreshhold</code></td><td>5</td><td>Avec « remplacer avant casse » activé, remplace quand la durabilité restante passe sous cette valeur</td></tr>
     </table>
-    <p>Les objets concernés sont définis par la ligne <code>autorefill</code> du fichier de règles ; les emplacements <code>FROZEN</code> ne participent jamais au réapprovisionnement.</p>
+    <p>Les objets concernés sont définis par la ligne <code>autorefill</code> du fichier de règles. Le réapprovisionnement ne travaille que sur l'emplacement tenu en main et ne réordonne pas le reste de l'inventaire.</p>
 
     <h2 id="files">Fichiers de configuration</h2>
     <p>Tout se trouve dans <code>config/InvTweaks/</code> :</p>
@@ -358,7 +359,7 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
       <tr><td><code>InvTweaksRules.txt</code></td><td>Règles de tri et profils</td></tr>
       <tr><td><code>InvTweaksTree.txt</code></td><td>Arbre de catégories (contenu XML)</td></tr>
       <tr><td><code>trees/*.tree</code></td><td>Fragments d'arbre fusionnés au démarrage</td></tr>
-      <tr><td><code>InvTweaksCompatibility.xml</code></td><td>Facultatif : compatibilité des conteneurs</td></tr>
+      <tr><td><code>InvTweaksCompatibility.xml</code></td><td>Règles de conteneurs facultatives (1.21.1 / 26.3 uniquement)</td></tr>
     </table>
     <div class="tip">
       <span class="label">ASTUCE</span>
@@ -403,7 +404,7 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
     <table>
       <tr><th>Syntaxe</th><th>Effet</th></tr>
       <tr><td><code>&lt;cible&gt; LOCKED</code></td><td>Rien d'autre n'y est placé ; une cible plus précise l'emporte (<code>D LOCKED</code> est remplacé par <code>D1 torch</code>)</td></tr>
-      <tr><td><code>&lt;cible&gt; FROZEN</code></td><td>Les objets de ces cases ne bougent jamais, ni au tri ni au réapprovisionnement</td></tr>
+      <tr><td><code>&lt;cible&gt; FROZEN</code></td><td>Les objets de ces cases ne bougent jamais pendant le tri</td></tr>
       <tr><td><code>autorefill &lt;mot-clé&gt;</code></td><td>Ne réapprovisionne que les objets correspondants (tous si omis)</td></tr>
     </table>
 
@@ -454,9 +455,9 @@ autorefill tool</code></pre>
     <p>Chaque ligne est <code>&lt;cible&gt; &lt;mot-clé&gt;</code>. Plus la règle est précise, plus elle gagne.</p>
     <h3>Priorité et remplacement</h3>
     <ul>
-      <li>Priorité par défaut 0 ; une cible précise prime sur une ligne/colonne</li>
+      <li>Pas de priorité numérique : une cible précise prime sur une ligne/colonne</li>
       <li><code>LOCKED</code> refuse les nouveaux objets, mais une règle plus précise peut en placer un</li>
-      <li><code>FROZEN</code> est absolu : ni tri ni réapprovisionnement</li>
+      <li><code>FROZEN</code> est absolu : la case n'est jamais touchée pendant le tri</li>
     </ul>
     <h3>Commentaires</h3>
     <p>Les lignes commençant par <code>#</code> sont des commentaires ; les lignes vides sont ignorées.</p>
@@ -546,14 +547,15 @@ A1-C9 decorationBlocks</code></pre>
     <p>Des fichiers <code>.tree</code> supplémentaires dans <code>config/InvTweaks/trees/</code> étendent l'arbre ; les catégories de même nom fusionnent.</p>
 
     <h2 id="compat">Compatibilité des conteneurs (InvTweaksCompatibility.xml)</h2>
-    <p>Ce fichier n'existe pas par défaut ; créez-le si besoin. Il indique quels conteneurs affichent des boutons :</p>
+    <p><strong>1.21.1</strong> et <strong>26.3</strong> (NeoForge et Fabric, depuis 1.2.1) lisent ce fichier facultatif ; les versions plus anciennes l'ignorent. Placez-le dans <code>config/InvTweaks/InvTweaksCompatibility.xml</code> ; il est lu au démarrage, et après modification il suffit de recharger la configuration en jeu :</p>
     <pre><code>&lt;root&gt;
-  &lt;!-- traité comme un coffre : boutons de tri --&gt;
-  &lt;chest class="mod.container.MyChestContainer" row_size="9" large_chest="false"/&gt;
-  &lt;!-- conteneur simple : bouton de réglages uniquement --&gt;
-  &lt;inventory class="mod.container.MyInventoryContainer" disable_buttons="false"/&gt;
+  &lt;!-- traité comme un coffre : boutons de tri, 9 emplacements par ligne --&gt;
+  &lt;chest class="mod.container.MyChestContainer" row_size="9" large_chest="false" disable_buttons="false"/&gt;
+  &lt;!-- conteneur simple : pas de boutons de tri --&gt;
+  &lt;inventory class="mod.container.MyInventoryContainer" disable_buttons="true"/&gt;
 &lt;/root&gt;</code></pre>
-    <p>Il ne fournit que des informations basiques et ne fonctionne pas avec tous les mods ; si un conteneur se comporte mal, demandez d'abord à son auteur un support API.</p>
+    <p><code>class</code> accepte le nom complet ou simple de la classe d'écran et remonte les superclasses. La balise choisit le traitement coffre (<code>chest</code>) ou conteneur simple (<code>inventory</code>). <code>row_size</code> est le nombre d'emplacements par ligne utilisé pour trier ce conteneur, et <code>disable_buttons</code> à true masque tous les boutons de cet écran. <code>large_chest</code> est accepté pour les anciens fichiers mais ne change pas la disposition dans cette version.</p>
+    <p>Sans ce fichier, les conteneurs sont reconnus par leur disposition : les emplacements du joueur par leur inventaire, la zone du coffre par tout ce qui précède le premier emplacement du joueur, et les emplacements d'amélioration, de filtre ou d'aperçu en fin de liste sont exclus du tri.</p>
 
     <h2 id="sorting-advanced">Tri avancé</h2>
     <p>Au-delà du tri par R ou clic central, le tri suit des règles fixes qui expliquent la plupart des déplacements inattendus.</p>
@@ -562,7 +564,7 @@ A1-C9 decorationBlocks</code></pre>
       <tr><th>Position du curseur</th><th>Zone triée</th></tr>
       <tr><td>Dans le conteneur</td><td>Conteneur seul ; l'inventaire ne bouge pas</td></tr>
       <tr><td>Inventaire / barre rapide</td><td>Inventaire seul</td></tr>
-      <tr><td>Grille de craft</td><td>Répartition égale des objets (pas un tri)</td></tr>
+      <tr><td>Grille de craft</td><td>Le conteneur et l'inventaire sont triés ensemble</td></tr>
       <tr><td>Espace vide du GUI</td><td>Conteneur et inventaire triés séparément</td></tr>
       <tr><td>Aucun conteneur ouvert</td><td>Inventaire seul</td></tr>
     </table>
@@ -604,7 +606,7 @@ A1-C9 decorationBlocks</code></pre>
       <tr><td><code>shortcutKeyDrop</code></td><td>LALT, RALT</td><td>Jeter</td></tr>
       <tr><td><code>enableToolTipTreePath</code></td><td>false</td><td>Afficher le chemin dans l'arbre (debug)</td></tr>
       <tr><td><code>enableSounds</code></td><td>true</td><td>Sons de clic pendant le tri</td></tr>
-      <tr><td><code>enableServerItemSwap</code></td><td>false</td><td>Laisser le serveur gérer les échanges de barre rapide</td></tr>
+      <tr><td><code>enableServerItemSwap</code></td><td>false</td><td>Utilise un clic SWAP vanilla pour les déplacements vers la barre rapide, l'échange étant fait par le serveur (1.21.1 / 26.3 uniquement)</td></tr>
       <tr><td><code>enableConfigLoadedMesssage</code></td><td>false</td><td>Message de chargement dans le chat</td></tr>
       <tr><td><code>version</code></td><td>auto</td><td>Version du mod ; ne pas modifier</td></tr>
     </table>
@@ -613,16 +615,15 @@ A1-C9 decorationBlocks</code></pre>
     <ul>
       <li>Fonctionne uniquement sur l'emplacement tenu en main</li>
       <li><code>enableAutoRefill=false</code> désactive ; <code>autoRefillBeforeBreak=true</code> remplace avant casse</li>
-      <li>Un seuil plus grand remplace plus tôt ; outils uniquement</li>
+      <li><code>autoRefillDamageThreshhold</code> ne s'applique que si <code>autoRefillBeforeBreak=true</code> : un seuil plus grand remplace plus tôt, outils uniquement</li>
       <li>Les règles <code>autorefill &lt;mot-clé&gt;</code> limitent les objets concernés</li>
-      <li>Les emplacements <code>FROZEN</code> ne servent jamais de source</li>
     </ul>
 
     <h2 id="mp">Multijoueur et serveurs</h2>
     <p>Mod client uniquement : le tri simule des clics normaux, le serveur n'a pas besoin du mod.</p>
     <ul>
       <li>Un anti-triche ou une limite de clics peut refuser un gros tri ; faites-le en plusieurs fois</li>
-      <li>Si le serveur valide les échanges de barre rapide, mettez <code>enableServerItemSwap=true</code></li>
+      <li>Si le serveur valide les échanges de barre rapide, activez <code>enableServerItemSwap</code> sur 1.21.1 / 26.3 : le déplacement utilisera un clic SWAP vanilla</li>
       <li>Configs, règles et arbre restent dans <code>config/InvTweaks/</code> côté client</li>
     </ul>
 
@@ -630,11 +631,13 @@ A1-C9 decorationBlocks</code></pre>
     <table>
       <tr><th>Jeu</th><th>Chargeur</th><th>Java</th><th>Remarques</th></tr>
       <tr><td>1.20.1</td><td>Forge 47.x / NeoForge</td><td>17</td><td>Un seul jar pour Forge et NeoForge</td></tr>
+      <tr><td>1.19.2</td><td>Fabric</td><td>17</td><td>Rendu via PoseStack</td></tr>
       <tr><td>1.21 – 1.21.11</td><td>NeoForge 21.x / Fabric</td><td>21</td><td>Publication par version mineure</td></tr>
       <tr><td>26.1.2 / 26.2</td><td>NeoForge 26.x / Fabric</td><td>25</td><td>Nouvelle API de rendu GUI</td></tr>
       <tr><td>26.3</td><td>NeoForge 26.x / Fabric</td><td>25</td><td>Ouverture de fichiers/liens corrigée</td></tr>
     </table>
     <p>Le nom du fichier contient tout : <code>inventorytweaksremaked-&lt;loader&gt;-&lt;mc version&gt;-&lt;mod version&gt;.jar</code>.</p>
+    <p><strong>Disponibilité :</strong> le fichier de compatibilité des conteneurs (<code>InvTweaksCompatibility.xml</code>) et <code>enableServerItemSwap</code> ne sont inclus que dans les jars <strong>1.2.1</strong> pour <strong>1.21.1</strong> et <strong>26.3</strong> ; les autres versions ignorent le fichier et l'interrupteur est sans effet.</p>
 
     <h2 id="troubleshooting">Dépannage</h2>
     <table>
@@ -643,7 +646,7 @@ A1-C9 decorationBlocks</code></pre>
       <tr><td>« Mod can't work because it couldn't find… »</td><td>Ressource de config par défaut manquante ; supprimer <code>config/InvTweaks/</code> et relancer</td></tr>
       <tr><td>R ne fait rien</td><td>Conflit de touche, écran non triable, curseur hors emplacement</td></tr>
       <tr><td>Clic central inactif</td><td><code>enableMiddleClick</code>, un autre mod peut capter le bouton</td></tr>
-      <tr><td>Boutons absents</td><td>Conteneur non pris en charge ; voir le XML de compatibilité</td></tr>
+      <tr><td>Boutons absents</td><td>Vérifiez d'abord <code>disable_buttons="true"</code> dans le fichier de compatibilité ; sinon la disposition n'est pas reconnue — signalez le mod du conteneur avec <code>logs/latest.log</code></td></tr>
       <tr><td>Règles ignorées</td><td>Orthographe, priorité, arbre ; activer <code>enableToolTipTreePath</code></td></tr>
       <tr><td>Objets dans la mauvaise section</td><td>Utiliser 1.2.0+ ; sinon fournir <code>logs/latest.log</code> et le mod du conteneur</td></tr>
     </table>
@@ -655,7 +658,7 @@ A1-C9 decorationBlocks</code></pre>
       <tr><td>Profil</td><td>Jeu de règles introduit par <code>nom:</code>, basculé avec R + chiffre</td></tr>
       <tr><td>Arbre d'objets</td><td>Fichier définissant les catégories et leur ordre</td></tr>
       <tr><td>LOCKED</td><td>L'emplacement refuse de nouveaux objets sauf règle plus précise</td></tr>
-      <tr><td>FROZEN</td><td>L'emplacement n'est jamais touché</td></tr>
+      <tr><td>FROZEN</td><td>L'emplacement n'est jamais touché pendant le tri</td></tr>
       <tr><td>Réapprovisionnement</td><td>Recharge automatique de l'objet tenu depuis l'inventaire</td></tr>
     </table>
 
@@ -673,7 +676,7 @@ A1-C9 decorationBlocks</code></pre>
     <h3>Les objets moddés ne se trient pas comme je veux</h3>
     <p>Éditez <code>InvTweaksTree.txt</code> et ajoutez les objets par <code>id</code> dans la catégorie voulue. Pour trouver un id, appuyez sur <kbd>F3</kbd> + <kbd>H</kbd> pour activer les infobulles avancées puis survolez l'objet.</p>
     <h3>Les icônes sont moches avec mon pack de ressources</h3>
-    <p>Les boutons utilisent la texture vanilla par défaut. Ajoutez <code>assets/inventorytweaks/textures/gui/button10px.png</code> à votre pack pour la remplacer.</p>
+    <p>Les boutons ne sont pas des textures : ils sont dessinés pixel par pixel dans le code. Chaque état (normal, survolé, désactivé) est une table de couleurs 10×10 relevée sur le bouton vanilla de la 1.12. Il n'y a donc aucun PNG à remplacer et les packs de ressources ne peuvent pas les modifier ; seul le code source permet de changer leur apparence.</p>
   </main>
 
   <aside class="toc">

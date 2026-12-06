@@ -270,6 +270,7 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
     <table>
       <tr><th>Loader</th><th>Game version</th><th>Jar file name</th></tr>
       <tr><td>Fabric</td><td>1.20.1</td><td><code>inventorytweaksremaked-fabric-1.20.1-&lt;mod version&gt;.jar</code></td></tr>
+      <tr><td>Fabric</td><td>1.19.2</td><td><code>inventorytweaksremaked-fabric-1.19.2-&lt;mod version&gt;.jar</code></td></tr>
       <tr><td>Fabric</td><td>1.21 / 1.21.1 / 1.21.3 / 1.21.4 / 1.21.5 / 1.21.8 / 1.21.10 / 1.21.11</td><td><code>inventorytweaksremaked-fabric-&lt;version&gt;-&lt;mod version&gt;.jar</code></td></tr>
       <tr><td>Fabric</td><td>26.1.2 / 26.2</td><td><code>inventorytweaksremaked-fabric-&lt;version&gt;-&lt;mod version&gt;.jar</code></td></tr>
       <tr><td>Fabric</td><td>26.3</td><td><code>inventorytweaksremaked-fabric-&lt;version&gt;-&lt;mod version&gt;.jar</code></td></tr>
@@ -322,7 +323,7 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
     </div>
 
     <h2 id="keys">Shortcuts</h2>
-    <p>Default bindings are listed below. Change them from the “…” menu in your inventory, or edit <code>config/InvTweaks/InvTweaks.cfg</code> directly.</p>
+    <p>The sorting key (R by default) is a Minecraft key binding; change it under Options → Controls. Modifier-click shortcuts currently have to be edited in <code>config/InvTweaks/InvTweaks.cfg</code>; the “…” menu only toggles features and cannot rebind keys.</p>
     <table>
       <tr><th>Action</th><th>Default key</th><th>Notes</th></tr>
       <tr><td>Sort the area under the cursor</td><td><kbd>R</kbd></td><td>Works anywhere in game, no need to open the inventory</td></tr>
@@ -349,9 +350,9 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
       <tr><th>Option</th><th>Default</th><th>Description</th></tr>
       <tr><td><code>enableAutoRefill</code></td><td>true</td><td>Master switch</td></tr>
       <tr><td><code>autoRefillBeforeBreak</code></td><td>false</td><td>Replace the tool <em>before</em> it actually breaks</td></tr>
-      <tr><td><code>autoRefillDamageThreshhold</code></td><td>5</td><td>Swap when remaining durability drops below this value</td></tr>
+      <tr><td><code>autoRefillDamageThreshhold</code></td><td>5</td><td>With “replace before break” enabled, swap when remaining durability drops below this value</td></tr>
     </table>
-    <p>Which items may be refilled is controlled by the <code>autorefill</code> line in the rules file; slots marked <code>FROZEN</code> never take part in auto-refill.</p>
+    <p>Which items may be refilled is controlled by the <code>autorefill</code> line in the rules file. Auto-refill only works on the held slot and does not reorder the rest of the inventory.</p>
 
     <h2 id="files">Configuration files</h2>
     <p>Everything lives under <code>config/InvTweaks/</code>:</p>
@@ -361,7 +362,7 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
       <tr><td><code>InvTweaksRules.txt</code></td><td>Sorting rules and profiles</td></tr>
       <tr><td><code>InvTweaksTree.txt</code></td><td>Item category tree (XML content)</td></tr>
       <tr><td><code>trees/*.tree</code></td><td>Extra tree fragments merged into the main tree</td></tr>
-      <tr><td><code>InvTweaksCompatibility.xml</code></td><td>Optional container compatibility declarations</td></tr>
+      <tr><td><code>InvTweaksCompatibility.xml</code></td><td>Optional container rules (1.21.1 / 26.3 only)</td></tr>
     </table>
     <div class="tip">
       <span class="label">TIP</span>
@@ -406,7 +407,7 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
     <table>
       <tr><th>Syntax</th><th>Effect</th></tr>
       <tr><td><code>&lt;target&gt; LOCKED</code></td><td>Nothing else is placed into these slots; a more specific target overrides it (<code>D LOCKED</code> is overridden by <code>D1 torch</code>)</td></tr>
-      <tr><td><code>&lt;target&gt; FROZEN</code></td><td>Items in these slots never move, neither by sorting nor by auto-refill</td></tr>
+      <tr><td><code>&lt;target&gt; FROZEN</code></td><td>Items in these slots never move while sorting</td></tr>
       <tr><td><code>autorefill &lt;keyword&gt;</code></td><td>Only auto-refill items matching the keyword (all items if omitted)</td></tr>
     </table>
 
@@ -457,11 +458,10 @@ autorefill tool</code></pre>
     <p>Each line is <code>&lt;target&gt; &lt;keyword&gt;</code>: a target area plus a keyword from the item tree. More specific rules win.</p>
     <h3>Priority and overriding</h3>
     <ul>
-      <li>Default priority is 0; earlier lines inside a rule run first</li>
+      <li>There is no numeric priority; the target's scope decides it</li>
       <li>A single slot (<code>D1 torch</code>) overrides a whole row (<code>D torch</code>) or column (<code>1 torch</code>)</li>
-      <li>Later rules with the same specificity override earlier results</li>
-      <li><code>LOCKED</code> only refuses new items; a more specific keyword rule may still place one</li>
-      <li><code>FROZEN</code> wins over everything: the slot is never touched by sorting or auto-refill</li>
+            <li><code>LOCKED</code> only refuses new items; a more specific keyword rule may still place one</li>
+      <li><code>FROZEN</code> wins over everything: the slot is never touched while sorting</li>
     </ul>
     <h3>Comments and blank lines</h3>
     <p>Lines starting with <code>#</code> are comments; blank lines are ignored.</p>
@@ -569,14 +569,15 @@ D edibleFood</code></pre>
     </ul>
 
     <h2 id="compat">Container compatibility (InvTweaksCompatibility.xml)</h2>
-    <p>This file does not exist by default; create it when needed. It tells the mod which containers should show buttons and which should show only the settings button:</p>
+    <p><strong>1.21.1</strong> and <strong>26.3</strong> (NeoForge and Fabric, since 1.2.1) read this optional file; older releases ignore it. Put it at <code>config/InvTweaks/InvTweaksCompatibility.xml</code>; it is read at startup, and after editing you can just reload the config in game:</p>
     <pre><code>&lt;root&gt;
-  &lt;!-- treat as a chest: show sorting buttons --&gt;
-  &lt;chest class="mod.container.MyChestContainer" row_size="9" large_chest="false"/&gt;
-  &lt;!-- treat as a plain container: settings button only --&gt;
-  &lt;inventory class="mod.container.MyInventoryContainer" disable_buttons="false"/&gt;
+  &lt;!-- treat as a chest: show sorting buttons, 9 slots per row --&gt;
+  &lt;chest class="mod.container.MyChestContainer" row_size="9" large_chest="false" disable_buttons="false"/&gt;
+  &lt;!-- treat as a plain container: no sorting buttons --&gt;
+  &lt;inventory class="mod.container.MyInventoryContainer" disable_buttons="true"/&gt;
 &lt;/root&gt;</code></pre>
-    <p>It only carries the most basic compatibility information and does not work with every mod; if a container misbehaves, ask its author for API support first.</p>
+    <p><code>class</code> takes the full or simple screen class name and is matched walking up the superclasses. The tag chooses chest (<code>chest</code>) or plain container (<code>inventory</code>) handling. <code>row_size</code> is the slots-per-row used when sorting that container, and <code>disable_buttons</code> set to true hides every button for that screen. <code>large_chest</code> is accepted for old files but does not change the button layout in this version.</p>
+    <p>Without the file, containers are recognised by their slot layout: player-inventory slots are identified by the inventory they belong to, the chest area is everything before the first player slot, and trailing upgrade, filter and preview slots are left out of sorting.</p>
 
     <h2 id="sorting-advanced">Advanced sorting behaviour</h2>
     <p>Beyond pressing R or middle-clicking, sorting follows a few fixed rules. Knowing them explains most "why did it move my items" surprises.</p>
@@ -586,7 +587,7 @@ D edibleFood</code></pre>
       <tr><th>Cursor position</th><th>What gets sorted</th></tr>
       <tr><td>Inside the container</td><td>Container only; the player inventory is untouched</td></tr>
       <tr><td>Player inventory / hotbar</td><td>Inventory only; the container is untouched</td></tr>
-      <tr><td>Crafting input</td><td>Items are spread evenly across the crafting grid (not sorted)</td></tr>
+      <tr><td>Crafting input</td><td>Container and inventory are both sorted</td></tr>
       <tr><td>Empty GUI space or other slots</td><td>Container and player inventory are sorted separately</td></tr>
       <tr><td>No container open</td><td>Player inventory only</td></tr>
     </table>
@@ -639,7 +640,7 @@ D edibleFood</code></pre>
       <tr><td><code>shortcutKeyDrop</code></td><td>LALT, RALT</td><td>Modifier for dropping items</td></tr>
       <tr><td><code>enableToolTipTreePath</code></td><td>false</td><td>Show the item's tree path in tooltips (useful for debugging rules)</td></tr>
       <tr><td><code>enableSounds</code></td><td>true</td><td>Play click sounds while sorting</td></tr>
-      <tr><td><code>enableServerItemSwap</code></td><td>false</td><td>Let the server perform hotbar swaps (needed on some servers)</td></tr>
+      <tr><td><code>enableServerItemSwap</code></td><td>false</td><td>Use a vanilla SWAP click for hotbar moves so the server performs the exchange (1.21.1 / 26.3 only)</td></tr>
       <tr><td><code>enableConfigLoadedMesssage</code></td><td>false</td><td>Print a chat note when the config is loaded</td></tr>
       <tr><td><code>version</code></td><td>auto</td><td>Mod version the config belongs to; do not edit</td></tr>
     </table>
@@ -648,16 +649,15 @@ D edibleFood</code></pre>
     <p>Auto-refill only works on the currently held slot: when food is eaten, blocks run out or a tool is almost broken, a matching item is swapped in from the inventory. It does not rearrange your hotbar.</p>
     <ul>
       <li><code>enableAutoRefill=false</code> turns it off; <code>autoRefillBeforeBreak=true</code> swaps before the tool breaks</li>
-      <li>Higher <code>autoRefillDamageThreshhold</code> swaps earlier; tools only</li>
+      <li><code>autoRefillDamageThreshhold</code> only applies while <code>autoRefillBeforeBreak=true</code>: higher values swap earlier, tools only</li>
       <li><code>autorefill &lt;keyword&gt;</code> rules restrict which items may be refilled</li>
-      <li><code>FROZEN</code> slots are neither sources nor targets</li>
     </ul>
 
     <h2 id="mp">Multiplayer and servers</h2>
     <p>This is a client-side mod: sorting is performed by simulated clicks, so servers only see normal clicks and do not need the mod.</p>
     <ul>
       <li>Anti-cheat or click-rate limits may reject large sorts; split them into several passes</li>
-      <li>If a server validates hotbar swaps, set <code>enableServerItemSwap=true</code></li>
+      <li>If a server validates hotbar swaps, turn on <code>enableServerItemSwap</code> on 1.21.1 / 26.3; the move then uses a vanilla SWAP click</li>
       <li>Configs, rules and trees stay in the client <code>config/InvTweaks/</code> and are not synced</li>
     </ul>
 
@@ -665,11 +665,13 @@ D edibleFood</code></pre>
     <table>
       <tr><th>Game</th><th>Loader</th><th>Java</th><th>Notes</th></tr>
       <tr><td>1.20.1</td><td>Forge 47.x / NeoForge</td><td>17</td><td>One jar supports both Forge and NeoForge 1.20.1</td></tr>
+      <tr><td>1.19.2</td><td>Fabric</td><td>17</td><td>Uses PoseStack rendering</td></tr>
       <tr><td>1.21 – 1.21.11</td><td>NeoForge 21.x / Fabric</td><td>21</td><td>Released per minor version</td></tr>
       <tr><td>26.1.2 / 26.2</td><td>NeoForge 26.x / Fabric</td><td>25</td><td>Uses the new GUI rendering API</td></tr>
       <tr><td>26.3</td><td>NeoForge 26.x / Fabric</td><td>25</td><td>Fixed file/link opening</td></tr>
     </table>
     <p>File names encode everything: <code>inventorytweaksremaked-&lt;loader&gt;-&lt;mc version&gt;-&lt;mod version&gt;.jar</code>. A mismatched minor version usually fails at startup with missing classes/dependencies.</p>
+    <p><strong>Feature availability:</strong> the container compatibility file (<code>InvTweaksCompatibility.xml</code>) and <code>enableServerItemSwap</code> are only included in the <strong>1.2.1</strong> jars for <strong>1.21.1</strong> and <strong>26.3</strong>; other versions ignore the file and the switch has no effect.</p>
 
     <h2 id="troubleshooting">Troubleshooting</h2>
     <table>
@@ -678,7 +680,7 @@ D edibleFood</code></pre>
       <tr><td>"Mod can't work because it couldn't find…" in chat</td><td>Default config resource missing from the jar (packaging issue); delete <code>config/InvTweaks/</code> and restart</td></tr>
       <tr><td>R does nothing</td><td>Key conflict, screen not sortable, cursor not over a slot</td></tr>
       <tr><td>Middle click does nothing</td><td><code>enableMiddleClick</code>; another mod may capture the middle button</td></tr>
-      <tr><td>Buttons missing</td><td>Container unsupported; check the compatibility XML or the mod's slot API</td></tr>
+      <tr><td>Buttons missing</td><td>First check the compatibility file for <code>disable_buttons="true"</code>; otherwise the slot layout is not recognised — report the container mod name with <code>logs/latest.log</code></td></tr>
       <tr><td>Rules ignored</td><td>Keyword spelling, priority overrides, tree placement; enable <code>enableToolTipTreePath</code></td></tr>
       <tr><td>Items end up in the wrong section</td><td>Use 1.2.0+; if it persists, report with <code>logs/latest.log</code> and the container mod</td></tr>
       <tr><td>Misaligned text/buttons</td><td>GUI scale or resource pack; test with defaults</td></tr>
@@ -691,7 +693,7 @@ D edibleFood</code></pre>
       <tr><td>Profile</td><td>A named rule set introduced by <code>name:</code>; switch with R + number</td></tr>
       <tr><td>Item tree</td><td>The file defining item categories and their order</td></tr>
       <tr><td>LOCKED</td><td>The slot refuses new items unless a more specific rule targets it</td></tr>
-      <tr><td>FROZEN</td><td>The slot is never touched by sorting or auto-refill</td></tr>
+      <tr><td>FROZEN</td><td>The slot is never touched while sorting</td></tr>
       <tr><td>Auto-refill</td><td>Automatically restocking the held item from the inventory</td></tr>
     </table>
 
@@ -709,7 +711,7 @@ D edibleFood</code></pre>
     <h3>Modded items are not sorted the way I want</h3>
     <p>Edit <code>InvTweaksTree.txt</code> and add items by <code>id</code> to the category you want. To find an id, press <kbd>F3</kbd> + <kbd>H</kbd> to enable advanced tooltips and hover the item.</p>
     <h3>The icons look bad with my resource pack</h3>
-    <p>Buttons are drawn with the vanilla button texture by default. Ship an <code>assets/inventorytweaks/textures/gui/button10px.png</code> in your pack to override it.</p>
+    <p>The buttons are not textures. They are painted pixel by pixel in code: each of the normal, hovered and disabled states is a 10×10 colour table sampled from the 1.12 vanilla button. There is no PNG to replace, and resource packs cannot change them; only editing those colour tables in the source changes their look.</p>
   </main>
 
   <aside class="toc">
