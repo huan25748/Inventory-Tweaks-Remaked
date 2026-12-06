@@ -21,16 +21,23 @@ html[data-theme="dark"]{
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/jbmono-400.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/jbmono-700.woff2) format("woff2")}
 body{margin:0;background:var(--bg);color:var(--ink);
   font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased}
 a{color:var(--link);text-decoration:none}
 a:hover{color:var(--link-hover);text-decoration:underline}
-code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;
-  background:var(--code-bg);border:1px solid var(--code-border);border-radius:4px;padding:.1em .35em}
+code{font-family:"JetBrains Mono","Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Hiragino Sans GB",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;letter-spacing:0;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;
+  color:inherit;background:rgba(22,24,29,.06);border:0;border-radius:4px;padding:.08em .34em}
+html[data-theme="dark"] code{background:rgba(255,255,255,.10)}
+.warn code{background:#f9ebbe;color:#8a5a24}
+.tip code{background:rgba(11,99,197,.10)}
+html[data-theme="dark"] .warn code{background:#4a3a12;color:#f2d79a}
+html[data-theme="dark"] .tip code{background:rgba(127,182,255,.14)}
 pre{margin:16px 0;background:var(--code-bg);border:1px solid var(--code-border);border-radius:8px;
   padding:16px 18px;overflow:auto;line-height:1.6}
-pre code{background:none;border:0;padding:0;font-size:13px;white-space:pre}
+pre code{font-family:"JetBrains Mono","Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Hiragino Sans GB",ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;background:none;border:0;padding:0;font-size:13px;white-space:pre}
 
 /* slim scrollbars */
 *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
@@ -131,7 +138,8 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
 .toc li a{display:block;padding:4px 0 4px 12px;color:var(--muted);margin-left:-1px;border-left:2px solid transparent}
 .toc li a:hover{color:var(--ink);text-decoration:none}
 .toc li a.active{color:var(--link);border-left-color:var(--link);font-weight:600}
-.toc li.sub a{padding-left:24px;font-size:12.5px}
+.toc ul.sublist{border-left:1px solid var(--line);margin:0 0 0 12px;padding:0}
+.toc ul.sublist li a{padding-left:14px;font-size:12.5px}
 .meta{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:12.5px;line-height:1.8}
 .meta a{display:block}
 
@@ -203,9 +211,11 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
         <li><a href="#rules-keywords">キーワード</a></li>
         <li><a href="#rules-locked">ロックと凍結</a></li>
         <li><a href="#rules-configs">複数プロファイル</a></li>
+        <li><a href="#rules-advanced">ルール上級</a></li>
         <li><a href="#tree">アイテムツリー</a></li>
         <li><a href="#tree-custom">独自カテゴリ</a></li>
         <li><a href="#tree-damage">ID とバリエーション</a></li>
+        <li><a href="#tree-advanced">ツリー上級</a></li>
       </ul>
     </details>
 
@@ -213,6 +223,13 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
       <summary><span class="lbl">その他</span> <svg class="chev" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></summary>
       <ul>
         <li><a href="#compat">コンテナ互換性</a></li>
+        <li><a href="#sorting-advanced">高度な整理</a></li>
+        <li><a href="#cfg">設定リファレンス</a></li>
+        <li><a href="#refill-advanced">自動補給の詳細</a></li>
+        <li><a href="#mp">マルチプレイ</a></li>
+        <li><a href="#versions">バージョン</a></li>
+        <li><a href="#troubleshooting">トラブルシューティング</a></li>
+        <li><a href="#glossary">用語集</a></li>
         <li><a href="#faq">よくある質問</a></li>
       </ul>
     </details>
@@ -432,6 +449,41 @@ autorefill tool</code></pre>
       <span class="tipbody"><code>Default:</code>（公式スタイル）と <code>[Default]</code>（セクション形式）のどちらも使えます。1 つのファイル内では統一してください。</span>
     </div>
 
+    <h2 id="rules-advanced">ソートルール上級</h2>
+    <p>1 行は <code>&lt;対象&gt; &lt;キーワード&gt;</code>。対象は範囲、キーワードはアイテムツリーのカテゴリ名です。</p>
+    <h3>優先度と上書き</h3>
+    <ul>
+      <li>既定の優先度は 0、同じルール内では先に書いた行が先に実行されます</li>
+      <li>単一スロット（<code>D1 torch</code>）は行全体（<code>D torch</code>）や列全体より優先</li>
+      <li>同程度の具体性なら後に書いたルールが上書き</li>
+      <li><code>LOCKED</code> は「新しく置かない」だけで、より具体的なルールは置けます</li>
+      <li><code>FROZEN</code> は最優先で、整理も自動補給も触りません</li>
+    </ul>
+    <h3>コメントと空行</h3>
+    <p><code>#</code> で始まる行はコメント、空行は無視されます。</p>
+    <h3>例</h3>
+    <pre><code># ホットバーを固定し、指定アイテムだけ許可
+D LOCKED
+D1 torch
+D2 food
+D3 pickaxe
+
+# 道具を 1 行目に、良い順で
+A pickaxe
+A sword
+A axe
+A shovel
+
+# 建材と装飾をまとめる
+A1-C9 buildingBlocks
+A1-C9 decorationBlocks</code></pre>
+    <h3>デバッグ</h3>
+    <ul>
+      <li><code>enableToolTipTreePath=true</code> でツリー上の分類を確認できます</li>
+      <li>不明なキーワードは無視され、チャットと <code>logs/latest.log</code> に記録されます</li>
+      <li>ツリーに無いアイテムは既定順で最後に回ります</li>
+    </ul>
+
     <h2 id="tree">アイテムツリー（InvTweaksTree.txt）</h2>
     <p>アイテムツリーは「ルールで使えるキーワード」と、同カテゴリ内でのアイテムの順序を定義します。順序は重要で、<code>D1 sword</code> では先に書かれた剣が優先されます。</p>
 
@@ -482,6 +534,19 @@ autorefill tool</code></pre>
       <span class="tipbody">ツリー内のキーワードを打ち間違えると、対応するルール行は無効なキーワードとしてスキップされ、ゲーム内チャットで通知されます。</span>
     </div>
 
+    <h2 id="tree-advanced">アイテムツリー上級</h2>
+    <pre><code>&lt;stuff treeVersion="1.21.1"&gt;
+  &lt;tools&gt;
+    &lt;pickaxe&gt;
+      &lt;woodenPickaxe id="minecraft:wooden_pickaxe"/&gt;
+      &lt;stonePickaxe id="minecraft:stone_pickaxe"/&gt;
+    &lt;/pickaxe&gt;
+  &lt;/tools&gt;
+&lt;/stuff&gt;</code></pre>
+    <p>ルート要素は <code>stuff</code> で、タグ名そのものがキーワードになります。入れ子にでき、<code>id</code> で実際のアイテムを指定します（名前空間は省略可）。<code>class</code> や <code>data</code> で種類を指定することもできます。ルールに <code>pickaxe</code> と書くと、このノード以下のすべてが対象です。</p>
+    
+    <p>追加の <code>.tree</code> ファイルを <code>config/InvTweaks/trees/</code> に置くと拡張できます。同名カテゴリは統合され、新しいノードは末尾に追加されます。</p>
+
     <h2 id="compat">コンテナ互換性（InvTweaksCompatibility.xml）</h2>
     <p>既定では存在しません。必要になったら作成します。どのコンテナにボタンを出すかを指定できます:</p>
     <pre><code>&lt;root&gt;
@@ -491,6 +556,109 @@ autorefill tool</code></pre>
   &lt;inventory class="mod.container.MyInventoryContainer" disable_buttons="false"/&gt;
 &lt;/root&gt;</code></pre>
     <p>表現できるのは最小限の情報だけで、すべての MOD で動く保証はありません。挙動がおかしい場合はまず MOD 作者へ API 対応を相談してください。</p>
+
+    <h2 id="sorting-advanced">高度な整理動作</h2>
+    <p>R キーと中軸クリックの基本動作に加え、整理には固定されたルールがあります。</p>
+    <h3>R キーが整理する範囲</h3>
+    <table>
+      <tr><th>カーソル位置</th><th>整理対象</th></tr>
+      <tr><td>コンテナ内</td><td>コンテナのみ（プレイヤーインベントリは動かない）</td></tr>
+      <tr><td>インベントリ / ホットバー</td><td>インベントリのみ</td></tr>
+      <tr><td>クラフト入力</td><td>同種アイテムを均等に分配（整理ではない）</td></tr>
+      <tr><td>GUI の空白など</td><td>コンテナとインベントリを別々に整理</td></tr>
+      <tr><td>コンテナを開いていない</td><td>インベントリのみ</td></tr>
+    </table>
+    <p>アップグレードスロットやフィルタースロットなど「並べ替え不可」のスロットは対象外です。</p>
+    <h3>中ボタンのアルゴリズム</h3>
+    <p>中ボタンを繰り返すと <strong>標準 → 縦 → 横 → 標準</strong> の順に切り替わります。1 行が 9 列を超える場合やクリック間隔が長い場合は標準に戻ります。</p>
+    <h3>整理の順序</h3>
+    <ol>
+      <li>カーソルで持っているアイテムを、整理中のセクション内に置く（別セクションには入れない）</li>
+      <li>ルールを優先度の高い順に適用（単一スロットが行・列より優先）</li>
+      <li>残りをアイテムツリー順に並べ、同種をまとめる</li>
+      <li><code>LOCKED</code> / <code>FROZEN</code> のスロットはそのまま</li>
+    </ol>
+    <h3>MOD コンテナ（Sophisticated Storage など）</h3>
+    <ul>
+      <li>「最後の 36 スロットがインベントリ」と決め打ちせず、実際のプレイヤースロットで区切ります</li>
+      <li>アップグレード・フィルター・設定・プレビュースロットは整理対象から除外</li>
+      <li>大容量スタックはスロットの実際の上限までまとめます（64 固定ではない）</li>
+    </ul>
+
+    <h2 id="cfg">設定リファレンス（InvTweaks.cfg）</h2>
+    <table>
+      <tr><th>キー</th><th>既定値</th><th>意味</th></tr>
+      <tr><td><code>enableMiddleClick</code></td><td>true</td><td>中ボタン整理を有効化</td></tr>
+      <tr><td><code>showChestButtons</code></td><td>true</td><td>コンテナ上部に整理ボタンを表示</td></tr>
+      <tr><td><code>enableSortingOnPickup</code></td><td>false</td><td>拾った後に自動整理（負荷あり）</td></tr>
+      <tr><td><code>enableAutoEquipArmor</code></td><td>false</td><td>整理時に良い防具を装備</td></tr>
+      <tr><td><code>enableAutoRefill</code></td><td>true</td><td>自動補給のマスタースイッチ</td></tr>
+      <tr><td><code>autoRefillBeforeBreak</code></td><td>false</td><td>道具が壊れる前に交換</td></tr>
+      <tr><td><code>autoRefillDamageThreshhold</code></td><td>5</td><td>残り耐久がこの値未満で交換</td></tr>
+      <tr><td><code>invertToolDamageSorting</code></td><td>true</td><td>耐久の高い道具を先に並べる</td></tr>
+      <tr><td><code>enableShortcuts</code></td><td>true</td><td>修飾キー移動のマスタースイッチ</td></tr>
+      <tr><td><code>shortcutKeyOneItem</code></td><td>LCONTROL, RCONTROL</td><td>1 個だけ移動</td></tr>
+      <tr><td><code>shortcutKeyAllItems</code></td><td>LCONTROL+LSHIFT, RCONTROL+RSHIFT</td><td>同種をすべて移動</td></tr>
+      <tr><td><code>shortcutKeyEverything</code></td><td>SPACE</td><td>範囲内をすべて移動</td></tr>
+      <tr><td><code>shortcutKeyToUpperSection</code></td><td>UP</td><td>上のセクションへ移動</td></tr>
+      <tr><td><code>shortcutKeyToLowerSection</code></td><td>DOWN</td><td>下のセクションへ移動</td></tr>
+      <tr><td><code>shortcutKeyDrop</code></td><td>LALT, RALT</td><td>ドロップ</td></tr>
+      <tr><td><code>enableToolTipTreePath</code></td><td>false</td><td>ツールチップにツリー上の位置を表示</td></tr>
+      <tr><td><code>enableSounds</code></td><td>true</td><td>整理時にクリック音</td></tr>
+      <tr><td><code>enableServerItemSwap</code></td><td>false</td><td>ホットバー交換をサーバーに任せる</td></tr>
+      <tr><td><code>enableConfigLoadedMesssage</code></td><td>false</td><td>設定読み込み時にチャットへ表示</td></tr>
+      <tr><td><code>version</code></td><td>自動</td><td>設定の対応バージョン（編集しない）</td></tr>
+    </table>
+
+    <h2 id="refill-advanced">自動補給の詳細</h2>
+    <ul>
+      <li>動作するのは手に持っているスロットのみ。ホットバーの並びは変えません</li>
+      <li><code>enableAutoRefill=false</code> で無効、<code>autoRefillBeforeBreak=true</code> で破損前に交換</li>
+      <li><code>autoRefillDamageThreshhold</code> が大きいほど早く交換（道具のみ）</li>
+      <li><code>autorefill &lt;キーワード&gt;</code> で対象を限定できます</li>
+      <li><code>FROZEN</code> のスロットは供給元にもなりません</li>
+    </ul>
+
+    <h2 id="mp">マルチプレイとサーバー</h2>
+    <p>本 MOD はクライアント専用です。整理はクリックのシミュレーションなので、サーバー側に MOD は不要です。</p>
+    <ul>
+      <li>クリック速度制限や AntiCheat があると大きな整理が拒否される場合があります。数回に分けてください</li>
+      <li>ホットバー交換を検証するサーバーでは <code>enableServerItemSwap=true</code></li>
+      <li>設定・ルール・ツリーはクライアントの <code>config/InvTweaks/</code> にのみ保存されます</li>
+    </ul>
+
+    <h2 id="versions">バージョンと動作環境</h2>
+    <table>
+      <tr><th>ゲーム</th><th>ローダー</th><th>Java</th><th>備考</th></tr>
+      <tr><td>1.20.1</td><td>Forge 47.x / NeoForge</td><td>17</td><td>同一 jar が Forge と NeoForge の両方に対応</td></tr>
+      <tr><td>1.21 – 1.21.11</td><td>NeoForge 21.x / Fabric</td><td>21</td><td>マイナーごとに個別配布</td></tr>
+      <tr><td>26.1.2 / 26.2</td><td>NeoForge 26.x / Fabric</td><td>25</td><td>新しい GUI 描画 API を使用</td></tr>
+      <tr><td>26.3</td><td>NeoForge 26.x / Fabric</td><td>25</td><td>ファイル/リンクを開く処理を修正</td></tr>
+    </table>
+    <p>ファイル名は <code>inventorytweaksremaked-&lt;loader&gt;-&lt;mc version&gt;-&lt;mod version&gt;.jar</code> です。マイナー違いは起動時にクラス不足エラーになります。</p>
+
+    <h2 id="troubleshooting">トラブルシューティング</h2>
+    <table>
+      <tr><th>症状</th><th>確認点</th></tr>
+      <tr><td>起動時に MOD が読み込めない</td><td>ローダー・ゲーム版・Java の一致、<code>logs/latest.log</code> の最初のエラー</td></tr>
+      <tr><td>チャットに「Mod 无法工作…」</td><td>既定設定リソースの欠落。<code>config/InvTweaks/</code> を削除して再起動</td></tr>
+      <tr><td>R キーが効かない</td><td>キー競合、整理できない画面、カーソルがスロット上か</td></tr>
+      <tr><td>中ボタンが効かない</td><td><code>enableMiddleClick</code>、他 MOD が中ボタンを奪っていないか</td></tr>
+      <tr><td>ボタンが出ない</td><td>未対応コンテナ。互換 XML や MOD のスロット API を確認</td></tr>
+      <tr><td>ルールが効かない</td><td>キーワードの綴り、優先度、ツリー分類。<code>enableToolTipTreePath</code> で確認</td></tr>
+      <tr><td>別セクションへ移動してしまう</td><td>1.2.0 以降を使用。再現する場合は <code>logs/latest.log</code> とコンテナ MOD 名を添えて報告</td></tr>
+    </table>
+
+    <h2 id="glossary">用語集</h2>
+    <table>
+      <tr><th>用語</th><th>意味</th></tr>
+      <tr><td>セクション</td><td>コンテナ、インベントリ、ホットバー、防具、クラフトなどの論理区画</td></tr>
+      <tr><td>プロファイル</td><td><code>名前:</code> で区切るルールセット。R + 数字で切替</td></tr>
+      <tr><td>アイテムツリー</td><td>アイテムの分類と順序を定義するファイル</td></tr>
+      <tr><td>LOCKED</td><td>そのスロットには新しく置かない（より具体的なルールは可）</td></tr>
+      <tr><td>FROZEN</td><td>そのスロットは整理も自動補給も触らない</td></tr>
+      <tr><td>自動補給</td><td>手持ちが尽きる前にインベントリから補充する機能</td></tr>
+    </table>
 
     <h2 id="faq">よくある質問</h2>
     <h3>チャットに「Mod は動作できません…見つかりません」と出る</h3>
@@ -519,16 +687,31 @@ autorefill tool</code></pre>
       <li><a href="#keys">ショートカット</a></li>
       <li><a href="#refill">自動補充</a></li>
       <li><a href="#files">設定ファイル</a></li>
-      <li><a href="#rules">並べ替えルール</a></li>
-      <li class="sub"><a href="#rules-targets">エリア指定</a></li>
-      <li class="sub"><a href="#rules-modifiers">修飾子</a></li>
-      <li class="sub"><a href="#rules-keywords">キーワード</a></li>
-      <li class="sub"><a href="#rules-locked">ロックと凍結</a></li>
-      <li class="sub"><a href="#rules-configs">複数プロファイル</a></li>
-      <li><a href="#tree">アイテムツリー</a></li>
-      <li class="sub"><a href="#tree-custom">独自カテゴリ</a></li>
-      <li class="sub"><a href="#tree-damage">ID とバリエーション</a></li>
+      <li><a href="#rules">並べ替えルール</a>
+        <ul class="sublist">
+          <li><a href="#rules-targets">エリア指定</a></li>
+          <li><a href="#rules-modifiers">修飾子</a></li>
+          <li><a href="#rules-keywords">キーワード</a></li>
+          <li><a href="#rules-locked">ロックと凍結</a></li>
+          <li><a href="#rules-configs">複数プロファイル</a></li>
+          <li><a href="#rules-advanced">ルール上級</a></li>
+        </ul>
+      </li>
+      <li><a href="#tree">アイテムツリー</a>
+        <ul class="sublist">
+          <li><a href="#tree-custom">独自カテゴリ</a></li>
+          <li><a href="#tree-damage">ID とバリエーション</a></li>
+          <li><a href="#tree-advanced">ツリー上級</a></li>
+        </ul>
+      </li>
       <li><a href="#compat">コンテナ互換性</a></li>
+      <li><a href="#sorting-advanced">高度な整理</a></li>
+      <li><a href="#cfg">設定リファレンス</a></li>
+      <li><a href="#refill-advanced">自動補給の詳細</a></li>
+      <li><a href="#mp">マルチプレイ</a></li>
+      <li><a href="#versions">バージョン</a></li>
+      <li><a href="#troubleshooting">トラブルシューティング</a></li>
+      <li><a href="#glossary">用語集</a></li>
       <li><a href="#faq">よくある質問</a></li>
     </ul>
     <div class="meta">

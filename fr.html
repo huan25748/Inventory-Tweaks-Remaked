@@ -21,16 +21,23 @@ html[data-theme="dark"]{
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/jbmono-400.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/jbmono-700.woff2) format("woff2")}
 body{margin:0;background:var(--bg);color:var(--ink);
   font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased}
 a{color:var(--link);text-decoration:none}
 a:hover{color:var(--link-hover);text-decoration:underline}
-code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;
-  background:var(--code-bg);border:1px solid var(--code-border);border-radius:4px;padding:.1em .35em}
+code{font-family:"JetBrains Mono","Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Hiragino Sans GB",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;letter-spacing:0;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;
+  color:inherit;background:rgba(22,24,29,.06);border:0;border-radius:4px;padding:.08em .34em}
+html[data-theme="dark"] code{background:rgba(255,255,255,.10)}
+.warn code{background:#f9ebbe;color:#8a5a24}
+.tip code{background:rgba(11,99,197,.10)}
+html[data-theme="dark"] .warn code{background:#4a3a12;color:#f2d79a}
+html[data-theme="dark"] .tip code{background:rgba(127,182,255,.14)}
 pre{margin:16px 0;background:var(--code-bg);border:1px solid var(--code-border);border-radius:8px;
   padding:16px 18px;overflow:auto;line-height:1.6}
-pre code{background:none;border:0;padding:0;font-size:13px;white-space:pre}
+pre code{font-family:"JetBrains Mono","Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Hiragino Sans GB",ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;background:none;border:0;padding:0;font-size:13px;white-space:pre}
 
 /* slim scrollbars */
 *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
@@ -131,7 +138,8 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
 .toc li a{display:block;padding:4px 0 4px 12px;color:var(--muted);margin-left:-1px;border-left:2px solid transparent}
 .toc li a:hover{color:var(--ink);text-decoration:none}
 .toc li a.active{color:var(--link);border-left-color:var(--link);font-weight:600}
-.toc li.sub a{padding-left:24px;font-size:12.5px}
+.toc ul.sublist{border-left:1px solid var(--line);margin:0 0 0 12px;padding:0}
+.toc ul.sublist li a{padding-left:14px;font-size:12.5px}
 .meta{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:12.5px;line-height:1.8}
 .meta a{display:block}
 
@@ -203,9 +211,11 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
         <li><a href="#rules-keywords">Mots-clés</a></li>
         <li><a href="#rules-locked">Verrouillé et gelé</a></li>
         <li><a href="#rules-configs">Profils multiples</a></li>
+        <li><a href="#rules-advanced">Règles avancées</a></li>
         <li><a href="#tree">Arbre d'objets</a></li>
         <li><a href="#tree-custom">Catégories personnalisées</a></li>
         <li><a href="#tree-damage">ID et variantes</a></li>
+        <li><a href="#tree-advanced">Arbre avancé</a></li>
       </ul>
     </details>
 
@@ -213,6 +223,13 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
       <summary><span class="lbl">Divers</span> <svg class="chev" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></summary>
       <ul>
         <li><a href="#compat">Compatibilité conteneurs</a></li>
+        <li><a href="#sorting-advanced">Tri avancé</a></li>
+        <li><a href="#cfg">Référence config</a></li>
+        <li><a href="#refill-advanced">Réapprovisionnement</a></li>
+        <li><a href="#mp">Multijoueur</a></li>
+        <li><a href="#versions">Versions</a></li>
+        <li><a href="#troubleshooting">Dépannage</a></li>
+        <li><a href="#glossary">Glossaire</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
     </details>
@@ -433,6 +450,38 @@ autorefill tool</code></pre>
       <span class="tipbody">Les deux styles fonctionnent : <code>Default:</code> (documentation officielle) et <code>[Default]</code> (style section). Gardez un seul style par fichier.</span>
     </div>
 
+    <h2 id="rules-advanced">Règles de tri en détail</h2>
+    <p>Chaque ligne est <code>&lt;cible&gt; &lt;mot-clé&gt;</code>. Plus la règle est précise, plus elle gagne.</p>
+    <h3>Priorité et remplacement</h3>
+    <ul>
+      <li>Priorité par défaut 0 ; une cible précise prime sur une ligne/colonne</li>
+      <li><code>LOCKED</code> refuse les nouveaux objets, mais une règle plus précise peut en placer un</li>
+      <li><code>FROZEN</code> est absolu : ni tri ni réapprovisionnement</li>
+    </ul>
+    <h3>Commentaires</h3>
+    <p>Les lignes commençant par <code>#</code> sont des commentaires ; les lignes vides sont ignorées.</p>
+    <h3>Exemples</h3>
+    <pre><code># Verrouiller la barre rapide
+D LOCKED
+D1 torch
+D2 food
+D3 pickaxe
+
+# Outils sur la première ligne
+A pickaxe
+A sword
+A axe
+A shovel
+
+# Blocs de construction ensemble
+A1-C9 buildingBlocks
+A1-C9 decorationBlocks</code></pre>
+    <h3>Débogage</h3>
+    <ul>
+      <li><code>enableToolTipTreePath=true</code> affiche la catégorie d'un objet dans son infobulle</li>
+      <li>Un mot-clé inconnu est ignoré et signalé dans le chat et <code>logs/latest.log</code></li>
+    </ul>
+
     <h2 id="tree">Arbre d'objets (InvTweaksTree.txt)</h2>
     <p>L'arbre définit les mots-clés utilisables dans les règles et l'ordre des objets au sein d'une catégorie. L'ordre compte : avec <code>D1 sword</code>, les épées listées en premier sont préférées.</p>
 
@@ -483,6 +532,19 @@ autorefill tool</code></pre>
       <span class="tipbody">Un mot-clé mal orthographié rend la ligne de règle correspondante invalide ; le jeu l'indique dans le chat.</span>
     </div>
 
+    <h2 id="tree-advanced">Arbre d'objets en détail</h2>
+    <pre><code>&lt;stuff treeVersion="1.21.1"&gt;
+  &lt;tools&gt;
+    &lt;pickaxe&gt;
+      &lt;woodenPickaxe id="minecraft:wooden_pickaxe"/&gt;
+      &lt;stonePickaxe id="minecraft:stone_pickaxe"/&gt;
+    &lt;/pickaxe&gt;
+  &lt;/tools&gt;
+&lt;/stuff&gt;</code></pre>
+    <p>L'élément racine est <code>stuff</code> ; les noms de balises sont les mots-clés et peuvent s'imbriquer. <code>id</code> désigne l'objet réel (espace de noms facultatif), et <code>class</code> ou <code>data</code> permettent de filtrer par type. Écrire <code>pickaxe</code> dans une règle couvre tout ce qui se trouve sous ce nœud.</p>
+    
+    <p>Des fichiers <code>.tree</code> supplémentaires dans <code>config/InvTweaks/trees/</code> étendent l'arbre ; les catégories de même nom fusionnent.</p>
+
     <h2 id="compat">Compatibilité des conteneurs (InvTweaksCompatibility.xml)</h2>
     <p>Ce fichier n'existe pas par défaut ; créez-le si besoin. Il indique quels conteneurs affichent des boutons :</p>
     <pre><code>&lt;root&gt;
@@ -492,6 +554,110 @@ autorefill tool</code></pre>
   &lt;inventory class="mod.container.MyInventoryContainer" disable_buttons="false"/&gt;
 &lt;/root&gt;</code></pre>
     <p>Il ne fournit que des informations basiques et ne fonctionne pas avec tous les mods ; si un conteneur se comporte mal, demandez d'abord à son auteur un support API.</p>
+
+    <h2 id="sorting-advanced">Tri avancé</h2>
+    <p>Au-delà du tri par R ou clic central, le tri suit des règles fixes qui expliquent la plupart des déplacements inattendus.</p>
+    <h3>Ce que R trie</h3>
+    <table>
+      <tr><th>Position du curseur</th><th>Zone triée</th></tr>
+      <tr><td>Dans le conteneur</td><td>Conteneur seul ; l'inventaire ne bouge pas</td></tr>
+      <tr><td>Inventaire / barre rapide</td><td>Inventaire seul</td></tr>
+      <tr><td>Grille de craft</td><td>Répartition égale des objets (pas un tri)</td></tr>
+      <tr><td>Espace vide du GUI</td><td>Conteneur et inventaire triés séparément</td></tr>
+      <tr><td>Aucun conteneur ouvert</td><td>Inventaire seul</td></tr>
+    </table>
+    <p>Les emplacements non triables (améliorations, filtres, aperçu) sont ignorés.</p>
+    <h3>Cycle du clic central</h3>
+    <p>Les clics répétés alternent <strong>Défaut → Vertical → Horizontal → Défaut</strong>. Un conteneur de plus de 9 colonnes ou des clics espacés reviennent au mode Défaut.</p>
+    <h3>Ordre des opérations</h3>
+    <ol>
+      <li>La pile tenue est reposée dans la section en cours de tri (jamais ailleurs)</li>
+      <li>Les règles s'appliquent par priorité décroissante ; un emplacement précis prime sur une ligne/colonne</li>
+      <li>Le reste est ordonné selon l'arbre d'objets puis fusionné</li>
+      <li>Les emplacements <code>LOCKED</code> / <code>FROZEN</code> ne sont pas touchés</li>
+    </ol>
+    <h3>Conteneurs moddés (Sophisticated Storage, etc.)</h3>
+    <ul>
+      <li>Les sections sont déduites des vrais emplacements d'inventaire, pas des « 36 derniers »</li>
+      <li>Les emplacements d'amélioration, de filtre, de réglage ou d'aperçu sont exclus</li>
+      <li>Un tri de conteneur ne pousse jamais d'objets dans les améliorations ou l'inventaire</li>
+      <li>Les gros stacks sont fusionnés jusqu'à la capacité réelle de l'emplacement, pas 64</li>
+    </ul>
+
+    <h2 id="cfg">Référence de configuration (InvTweaks.cfg)</h2>
+    <table>
+      <tr><th>Clé</th><th>Défaut</th><th>Rôle</th></tr>
+      <tr><td><code>enableMiddleClick</code></td><td>true</td><td>Activer le tri au clic central</td></tr>
+      <tr><td><code>showChestButtons</code></td><td>true</td><td>Afficher les boutons de tri</td></tr>
+      <tr><td><code>enableSortingOnPickup</code></td><td>false</td><td>Trier après ramassage (coûteux)</td></tr>
+      <tr><td><code>enableAutoEquipArmor</code></td><td>false</td><td>Équiper la meilleure armure pendant le tri</td></tr>
+      <tr><td><code>enableAutoRefill</code></td><td>true</td><td>Interrupteur du réapprovisionnement</td></tr>
+      <tr><td><code>autoRefillBeforeBreak</code></td><td>false</td><td>Remplacer l'outil avant casse</td></tr>
+      <tr><td><code>autoRefillDamageThreshhold</code></td><td>5</td><td>Remplacer sous ce seuil de durabilité</td></tr>
+      <tr><td><code>invertToolDamageSorting</code></td><td>true</td><td>Outils les plus durables en premier</td></tr>
+      <tr><td><code>enableShortcuts</code></td><td>true</td><td>Interrupteur des transferts avec modificateurs</td></tr>
+      <tr><td><code>shortcutKeyOneItem</code></td><td>LCONTROL, RCONTROL</td><td>Déplacer un seul objet</td></tr>
+      <tr><td><code>shortcutKeyAllItems</code></td><td>LCONTROL+LSHIFT, RCONTROL+RSHIFT</td><td>Déplacer tout le même type</td></tr>
+      <tr><td><code>shortcutKeyEverything</code></td><td>SPACE</td><td>Tout déplacer dans la zone</td></tr>
+      <tr><td><code>shortcutKeyToUpperSection</code></td><td>UP</td><td>Vers la section du haut</td></tr>
+      <tr><td><code>shortcutKeyToLowerSection</code></td><td>DOWN</td><td>Vers la section du bas</td></tr>
+      <tr><td><code>shortcutKeyDrop</code></td><td>LALT, RALT</td><td>Jeter</td></tr>
+      <tr><td><code>enableToolTipTreePath</code></td><td>false</td><td>Afficher le chemin dans l'arbre (debug)</td></tr>
+      <tr><td><code>enableSounds</code></td><td>true</td><td>Sons de clic pendant le tri</td></tr>
+      <tr><td><code>enableServerItemSwap</code></td><td>false</td><td>Laisser le serveur gérer les échanges de barre rapide</td></tr>
+      <tr><td><code>enableConfigLoadedMesssage</code></td><td>false</td><td>Message de chargement dans le chat</td></tr>
+      <tr><td><code>version</code></td><td>auto</td><td>Version du mod ; ne pas modifier</td></tr>
+    </table>
+
+    <h2 id="refill-advanced">Détails du réapprovisionnement</h2>
+    <ul>
+      <li>Fonctionne uniquement sur l'emplacement tenu en main</li>
+      <li><code>enableAutoRefill=false</code> désactive ; <code>autoRefillBeforeBreak=true</code> remplace avant casse</li>
+      <li>Un seuil plus grand remplace plus tôt ; outils uniquement</li>
+      <li>Les règles <code>autorefill &lt;mot-clé&gt;</code> limitent les objets concernés</li>
+      <li>Les emplacements <code>FROZEN</code> ne servent jamais de source</li>
+    </ul>
+
+    <h2 id="mp">Multijoueur et serveurs</h2>
+    <p>Mod client uniquement : le tri simule des clics normaux, le serveur n'a pas besoin du mod.</p>
+    <ul>
+      <li>Un anti-triche ou une limite de clics peut refuser un gros tri ; faites-le en plusieurs fois</li>
+      <li>Si le serveur valide les échanges de barre rapide, mettez <code>enableServerItemSwap=true</code></li>
+      <li>Configs, règles et arbre restent dans <code>config/InvTweaks/</code> côté client</li>
+    </ul>
+
+    <h2 id="versions">Versions et environnement</h2>
+    <table>
+      <tr><th>Jeu</th><th>Chargeur</th><th>Java</th><th>Remarques</th></tr>
+      <tr><td>1.20.1</td><td>Forge 47.x / NeoForge</td><td>17</td><td>Un seul jar pour Forge et NeoForge</td></tr>
+      <tr><td>1.21 – 1.21.11</td><td>NeoForge 21.x / Fabric</td><td>21</td><td>Publication par version mineure</td></tr>
+      <tr><td>26.1.2 / 26.2</td><td>NeoForge 26.x / Fabric</td><td>25</td><td>Nouvelle API de rendu GUI</td></tr>
+      <tr><td>26.3</td><td>NeoForge 26.x / Fabric</td><td>25</td><td>Ouverture de fichiers/liens corrigée</td></tr>
+    </table>
+    <p>Le nom du fichier contient tout : <code>inventorytweaksremaked-&lt;loader&gt;-&lt;mc version&gt;-&lt;mod version&gt;.jar</code>.</p>
+
+    <h2 id="troubleshooting">Dépannage</h2>
+    <table>
+      <tr><th>Symptôme</th><th>À vérifier</th></tr>
+      <tr><td>Le mod ne charge pas</td><td>Chargeur, version exacte du jeu et Java ; première erreur dans <code>logs/latest.log</code></td></tr>
+      <tr><td>« Mod can't work because it couldn't find… »</td><td>Ressource de config par défaut manquante ; supprimer <code>config/InvTweaks/</code> et relancer</td></tr>
+      <tr><td>R ne fait rien</td><td>Conflit de touche, écran non triable, curseur hors emplacement</td></tr>
+      <tr><td>Clic central inactif</td><td><code>enableMiddleClick</code>, un autre mod peut capter le bouton</td></tr>
+      <tr><td>Boutons absents</td><td>Conteneur non pris en charge ; voir le XML de compatibilité</td></tr>
+      <tr><td>Règles ignorées</td><td>Orthographe, priorité, arbre ; activer <code>enableToolTipTreePath</code></td></tr>
+      <tr><td>Objets dans la mauvaise section</td><td>Utiliser 1.2.0+ ; sinon fournir <code>logs/latest.log</code> et le mod du conteneur</td></tr>
+    </table>
+
+    <h2 id="glossary">Glossaire</h2>
+    <table>
+      <tr><th>Terme</th><th>Signification</th></tr>
+      <tr><td>Section</td><td>Zone logique : conteneur, inventaire, barre rapide, armure, craft…</td></tr>
+      <tr><td>Profil</td><td>Jeu de règles introduit par <code>nom:</code>, basculé avec R + chiffre</td></tr>
+      <tr><td>Arbre d'objets</td><td>Fichier définissant les catégories et leur ordre</td></tr>
+      <tr><td>LOCKED</td><td>L'emplacement refuse de nouveaux objets sauf règle plus précise</td></tr>
+      <tr><td>FROZEN</td><td>L'emplacement n'est jamais touché</td></tr>
+      <tr><td>Réapprovisionnement</td><td>Recharge automatique de l'objet tenu depuis l'inventaire</td></tr>
+    </table>
 
     <h2 id="faq">FAQ</h2>
     <h3>Le chat affiche « Mod can't work because it couldn't find… »</h3>
@@ -520,16 +686,31 @@ autorefill tool</code></pre>
       <li><a href="#keys">Raccourcis</a></li>
       <li><a href="#refill">Réapprovisionnement</a></li>
       <li><a href="#files">Configuration</a></li>
-      <li><a href="#rules">Règles de tri</a></li>
-      <li class="sub"><a href="#rules-targets">Zones</a></li>
-      <li class="sub"><a href="#rules-modifiers">Modificateurs</a></li>
-      <li class="sub"><a href="#rules-keywords">Mots-clés</a></li>
-      <li class="sub"><a href="#rules-locked">Verrouillé et gelé</a></li>
-      <li class="sub"><a href="#rules-configs">Profils</a></li>
-      <li><a href="#tree">Arbre d'objets</a></li>
-      <li class="sub"><a href="#tree-custom">Catégories</a></li>
-      <li class="sub"><a href="#tree-damage">ID et variantes</a></li>
+      <li><a href="#rules">Règles de tri</a>
+        <ul class="sublist">
+          <li><a href="#rules-targets">Zones</a></li>
+          <li><a href="#rules-modifiers">Modificateurs</a></li>
+          <li><a href="#rules-keywords">Mots-clés</a></li>
+          <li><a href="#rules-locked">Verrouillé et gelé</a></li>
+          <li><a href="#rules-configs">Profils</a></li>
+          <li><a href="#rules-advanced">Règles avancées</a></li>
+        </ul>
+      </li>
+      <li><a href="#tree">Arbre d'objets</a>
+        <ul class="sublist">
+          <li><a href="#tree-custom">Catégories</a></li>
+          <li><a href="#tree-damage">ID et variantes</a></li>
+          <li><a href="#tree-advanced">Arbre avancé</a></li>
+        </ul>
+      </li>
       <li><a href="#compat">Compatibilité</a></li>
+      <li><a href="#sorting-advanced">Tri avancé</a></li>
+      <li><a href="#cfg">Référence config</a></li>
+      <li><a href="#refill-advanced">Réapprovisionnement</a></li>
+      <li><a href="#mp">Multijoueur</a></li>
+      <li><a href="#versions">Versions</a></li>
+      <li><a href="#troubleshooting">Dépannage</a></li>
+      <li><a href="#glossary">Glossaire</a></li>
       <li><a href="#faq">FAQ</a></li>
     </ul>
     <div class="meta">

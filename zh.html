@@ -21,16 +21,23 @@ html[data-theme="dark"]{
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/jbmono-400.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/jbmono-700.woff2) format("woff2")}
 body{margin:0;background:var(--bg);color:var(--ink);
   font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased}
 a{color:var(--link);text-decoration:none}
 a:hover{color:var(--link-hover);text-decoration:underline}
-code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;
-  background:var(--code-bg);border:1px solid var(--code-border);border-radius:4px;padding:.1em .35em}
+code{font-family:"JetBrains Mono","Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Hiragino Sans GB",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;letter-spacing:0;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;
+  color:inherit;background:rgba(22,24,29,.06);border:0;border-radius:4px;padding:.08em .34em}
+html[data-theme="dark"] code{background:rgba(255,255,255,.10)}
+.warn code{background:#f9ebbe;color:#8a5a24}
+.tip code{background:rgba(11,99,197,.10)}
+html[data-theme="dark"] .warn code{background:#4a3a12;color:#f2d79a}
+html[data-theme="dark"] .tip code{background:rgba(127,182,255,.14)}
 pre{margin:16px 0;background:var(--code-bg);border:1px solid var(--code-border);border-radius:8px;
   padding:16px 18px;overflow:auto;line-height:1.6}
-pre code{background:none;border:0;padding:0;font-size:13px;white-space:pre}
+pre code{font-family:"JetBrains Mono","Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Hiragino Sans GB",ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;background:none;border:0;padding:0;font-size:13px;white-space:pre}
 
 /* slim scrollbars */
 *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
@@ -131,7 +138,8 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
 .toc li a{display:block;padding:4px 0 4px 12px;color:var(--muted);margin-left:-1px;border-left:2px solid transparent}
 .toc li a:hover{color:var(--ink);text-decoration:none}
 .toc li a.active{color:var(--link);border-left-color:var(--link);font-weight:600}
-.toc li.sub a{padding-left:24px;font-size:12.5px}
+.toc ul.sublist{border-left:1px solid var(--line);margin:0 0 0 12px;padding:0}
+.toc ul.sublist li a{padding-left:14px;font-size:12.5px}
 .meta{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:12.5px;line-height:1.8}
 .meta a{display:block}
 
@@ -206,9 +214,11 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
         <li><a href="#rules-keywords">关键字</a></li>
         <li><a href="#rules-locked">锁定与冻结</a></li>
         <li><a href="#rules-configs">多套方案</a></li>
+        <li><a href="#rules-advanced">规则进阶</a></li>
         <li><a href="#tree">物品树</a></li>
         <li><a href="#tree-custom">自定义类别</a></li>
         <li><a href="#tree-damage">ID 与变种</a></li>
+        <li><a href="#tree-advanced">物品树进阶</a></li>
       </ul>
     </details>
 
@@ -216,6 +226,13 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
       <summary><span class="lbl">其他</span> <svg class="chev" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></summary>
       <ul>
         <li><a href="#compat">容器兼容性</a></li>
+        <li><a href="#sorting-advanced">进阶整理行为</a></li>
+        <li><a href="#cfg">配置项参考</a></li>
+        <li><a href="#refill-advanced">自动装填细节</a></li>
+        <li><a href="#mp">多人游戏</a></li>
+        <li><a href="#versions">版本与运行环境</a></li>
+        <li><a href="#troubleshooting">故障排查</a></li>
+        <li><a href="#glossary">术语表</a></li>
         <li><a href="#faq">常见问题</a></li>
       </ul>
     </details>
@@ -229,9 +246,9 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
     </div>
 
     <h1>Inventory Tweaks Remaked</h1>
-    <p class="lead">物品栏整理、容器排序、自动装填与物品树 —— 1.12.2 Inventory Tweaks 的现代移植版使用文档。</p>
+    <p class="lead">Inventory Tweaks 的现代移植版。整理背包和箱子、自动补货，用规则和物品树决定东西放哪，下面说明怎么用。</p>
 
-    <p>把对应游戏版本的 jar 放进 <code>mods</code> 文件夹即可。它是<strong>纯客户端模组</strong>，服务器不需要安装，也不会向服务器发送额外数据包。</p>
+    <p>把对应版本的 jar 丢进 <code>mods</code> 文件夹就能用。它是<strong>纯客户端模组</strong>，服务器不用装，也不会多发数据包。</p>
 
     <div class="tip">
       <span class="label">提示</span>
@@ -239,17 +256,17 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
     </div>
 
     <h2 id="start">快速开始</h2>
-    <p>装好模组后进游戏，打开背包就能看到标题栏右上角多出一个 <strong>“…”</strong> 按钮——它在，说明模组已经正常加载。点它可以进入设置界面。</p>
+    <p>进游戏打开背包，标题栏右上角会多出一个 <strong>“…”</strong> 按钮。看到它就说明模组加载正常，点开是设置界面。</p>
     <ul>
       <li><kbd>R</kbd>：整理鼠标所指的区域。不用先打开背包，游戏中直接按也有效。</li>
       <li>鼠标中键：整理；对箱子连续点击会在三种算法之间循环。</li>
       <li>容器标题行右侧的按钮：默认排序、竖排、横排、设置与物品转移。</li>
       <li><kbd>Ctrl</kbd> / <kbd>Shift</kbd> / <kbd>空格</kbd> / <kbd>Alt</kbd> + 左键：移动或丢弃物品。</li>
     </ul>
-    <p>整理规则、方案与物品分类都保存在 <code>config/InvTweaks/</code>，改完不需要重启游戏，保存后直接整理即可生效。</p>
+    <p>规则、方案和物品分类都在 <code>config/InvTweaks/</code> 里。改完存盘，回游戏整理一次就生效，不用重启。</p>
 
     <h2 id="install">安装与版本</h2>
-    <p>同一个模组按加载器与游戏版本分别打包，请只安装与实例完全对应的那个文件。</p>
+    <p>每个加载器、每个游戏版本单独打包，装和实例完全对应的那一个。</p>
     <table>
       <tr><th>加载器</th><th>游戏版本</th><th>jar 文件名</th></tr>
       <tr><td>Fabric</td><td>1.20.1</td><td><code>inventorytweaksremaked-fabric-1.20.1-&lt;mod version&gt;.jar</code></td></tr>
@@ -273,7 +290,7 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
     </table>
 
     <h3>鼠标中键</h3>
-    <p>中键整理同样按鼠标位置判断区域。对箱子连续点击中键会在 <strong>默认 → 竖排 → 横排</strong> 三种算法之间循环。</p>
+    <p>中键整理也看鼠标位置。在箱子上连点中键，会在 <strong>默认 → 竖排 → 横排</strong> 之间切换。</p>
     <p>中键还有一个特殊情况：当鼠标指向<strong>合成输入格</strong>时，它不会整理，而是把格子里的物品数量<strong>平均分配</strong>，方便你摆配方。例如做木棍时会保证上下两格的木板数量一致。</p>
 
     <h3>整理算法</h3>
@@ -435,6 +452,45 @@ autorefill tool</code></pre>
       <span class="tipbody">两种写法都支持：<code>Default:</code>（官方风格）与 <code>[Default]</code>（配置文件里的分段写法）。同一个文件里保持一致即可。</span>
     </div>
 
+    <h2 id="rules-advanced">排序规则进阶</h2>
+    <p>规则文件一行一条，写法是 <code>&lt;目标&gt; &lt;关键字&gt;</code>。目标指背包或容器里的位置，关键字来自物品树。位置越具体，优先级越高。</p>
+    <h3>优先级与覆盖</h3>
+    <ul>
+      <li>默认优先级为 0；同一条规则里越靠前的条目越先执行</li>
+      <li>单格规则（如 <code>D1 torch</code>）优先于整行（<code>D torch</code>）和整列（<code>1 torch</code>）</li>
+      <li>更晚写、且同样具体的规则会覆盖前面的结果</li>
+      <li><code>LOCKED</code> 只是“不主动往这里放东西”，可以被更具体的关键字规则覆盖</li>
+      <li><code>FROZEN</code> 优先级最高：该格物品完全不动，规则与自动装填都跳过</li>
+    </ul>
+    <h3>注释与空行</h3>
+    <p>以 <code>#</code> 开头的行是注释，空行会被忽略。建议给每组规则加一行注释，方便以后修改。</p>
+    <h3>常用示例</h3>
+    <pre><code># 快捷栏保持锁定，只允许指定物品进入
+D LOCKED
+D1 torch
+D2 food
+D3 pickaxe
+D4 sword
+
+# 工具按类型从好到坏摆在第一行
+A pickaxe
+A sword
+A axe
+A shovel
+
+# 建筑材料按类别排在一起
+A1-C9 buildingBlocks
+A1-C9 decorationBlocks
+
+# 食物集中放最后一行
+D edibleFood</code></pre>
+    <h3>调试规则</h3>
+    <ul>
+      <li>把 <code>enableToolTipTreePath</code> 设为 true，鼠标悬停物品即可看到它属于树里的哪个类别</li>
+      <li>规则里写错的关键字会在整理时被忽略，并在聊天栏提示；也可以查看 <code>logs/latest.log</code></li>
+      <li>物品树里没有的物品，会按默认顺序排在最后</li>
+    </ul>
+
     <h2 id="tree">物品树（InvTweaksTree.txt）</h2>
     <p>物品树定义「规则里能用的关键字」，以及同一类别内物品的先后顺序。顺序很重要：写 <code>D1 sword</code> 时，排在前面的剑会优先被选中。</p>
 
@@ -485,6 +541,32 @@ autorefill tool</code></pre>
       <span class="tipbody">物品树里关键字拼错时，规则文件里对应的那一行会被当作无效关键字跳过，游戏内会在聊天栏提示无效关键字。</span>
     </div>
 
+    <h2 id="tree-advanced">物品树进阶</h2>
+    <p>物品树决定哪些物品算一类、各类之间怎么排。默认排序、规则里的关键字、悬浮提示里的路径，全都来自这个文件。</p>
+    <h3>节点结构</h3>
+    <pre><code>&lt;stuff treeVersion="1.21.1"&gt;
+  &lt;tools&gt;
+    &lt;pickaxe&gt;
+      &lt;woodenPickaxe id="minecraft:wooden_pickaxe"/&gt;
+      &lt;stonePickaxe id="minecraft:stone_pickaxe"/&gt;
+    &lt;/pickaxe&gt;
+  &lt;/tools&gt;
+&lt;/stuff&gt;</code></pre>
+    <p>根元素是 <code>stuff</code>，标签名本身就是关键字，可以一层层嵌套。<code>id</code> 指定实际物品，命名空间可省略；也可以用 <code>class</code> 或 <code>data</code> 按类型匹配。规则里写 <code>pickaxe</code>，匹配的就是这个节点下面的所有物品。</p>
+        <h3>扩展树</h3>
+    <p>把额外的 <code>.tree</code> 文件放进 <code>config/InvTweaks/trees/</code> 即可扩展，不需要改主树。同名类别会合并，新节点追加到类别末尾；因此可以用很小的文件给某个模组补充分类。</p>
+    <pre><code>&lt;stuff treeVersion="1.21.1"&gt;
+  &lt;myMod&gt;
+    &lt;specialBlock id="mymod:special_block"/&gt;
+  &lt;/myMod&gt;
+&lt;/stuff&gt;</code></pre>
+    <h3>常见问题</h3>
+    <ul>
+      <li>物品名写错会导致该节点被忽略，整理时物品落到默认位置</li>
+      <li>同一物品出现在多个类别时，以先出现的类别为准，建议只保留一处</li>
+      <li>修改树后不必重启，保存文件、回到游戏整理一次即可重新读取</li>
+    </ul>
+
     <h2 id="compat">容器兼容性（InvTweaksCompatibility.xml）</h2>
     <p>默认不存在，需要时自己创建。它告诉模组哪些容器应该显示按钮、哪些只显示设置按钮：</p>
     <pre><code>&lt;root&gt;
@@ -494,6 +576,130 @@ autorefill tool</code></pre>
   &lt;inventory class="mod.container.MyInventoryContainer" disable_buttons="false"/&gt;
 &lt;/root&gt;</code></pre>
     <p>它只能表达最基础的兼容信息，并不保证对所有模组都有效；容器行为异常时优先联系模组作者提供 API 支持。</p>
+
+    <h2 id="sorting-advanced">进阶整理行为</h2>
+    <p>整理不只是把同类物品排在一起。每次按键动哪一块、先做什么后做什么，都有固定规则，下面分开说。</p>
+
+    <h3>R 键整理哪一块</h3>
+    <p>R 键整理的范围，取决于鼠标停在哪个格子上：</p>
+    <table>
+      <tr><th>鼠标位置</th><th>整理范围</th></tr>
+      <tr><td>容器（箱子/背包/机器）内</td><td>只整理容器区，玩家背包不动</td></tr>
+      <tr><td>玩家背包主区或快捷栏</td><td>只整理玩家背包，容器不动</td></tr>
+      <tr><td>合成输入格</td><td>把合成格里的物品平均分配（不是整理）</td></tr>
+      <tr><td>GUI 空白处或其他槽位</td><td>容器与玩家背包分别整理</td></tr>
+      <tr><td>没有打开任何容器</td><td>只整理玩家背包</td></tr>
+    </table>
+    <p>鼠标悬停在“不可排序”的格子上（升级槽、过滤槽、只读预览槽）时，模组会当作空白处理，不会去动这些格子。</p>
+
+    <h3>中键的算法循环</h3>
+    <p>在容器上连点中键，算法按 <strong>默认 → 竖排 → 横排</strong> 循环。每行超过 9 格、或者两次点击隔得太久，会退回默认算法，免得把东西排成一条条竖列。</p>
+    <p>三种算法的区别：</p>
+    <table>
+      <tr><th>算法</th><th>行为</th></tr>
+      <tr><td>默认</td><td>按物品树顺序归类，同类相邻；规则指定的位置优先满足</td></tr>
+      <tr><td>竖排</td><td>先按列填充，再排下一列（适合按类型分列摆放）</td></tr>
+      <tr><td>横排</td><td>先按行填充，再排下一行（适合逐行分类）</td></tr>
+      <tr><td>均分</td><td>合成格/特定场景使用：把同类物品平均分到多个格子</td></tr>
+    </table>
+
+    <h3>整理时先做什么</h3>
+    <ol>
+      <li>先把光标上拿着的物品放回正在整理的区段（不会丢进别的区段）</li>
+      <li>应用规则文件：高优先级规则先执行，具体格子覆盖整行/整列规则</li>
+      <li>按物品树顺序排列剩余物品，同类合并</li>
+      <li>标记 <code>LOCKED</code> / <code>FROZEN</code> 的格子保持不动</li>
+    </ol>
+    <p>整理完发现东西不在预期位置，先看规则里有没有更高优先级的条目把它盖掉，再看物品树把它分到了哪一类。</p>
+
+    <h3>模组容器（精妙存储、精妙背包等）</h3>
+    <p>遇到不认识的容器，模组按<strong>真实的玩家背包槽位</strong>划分区段，不会想当然地把“最后 36 格”当成背包。这样一来：</p>
+    <ul>
+      <li>容器区只包含真正的存储槽，升级槽、过滤槽、设置槽、预览槽会被排除</li>
+      <li>整理容器时不会把物品排进升级槽或玩家背包</li>
+      <li>大堆叠（堆叠升级）按槽位真实容量合并，不会被强行压成 64 一组</li>
+    </ul>
+
+    <h2 id="cfg">配置项参考（InvTweaks.cfg）</h2>
+    <p>配置文件就是一行一个 <code>key=value</code>，存盘后切回游戏即可，不用重启。下面列出所有能改的项。</p>
+    <table>
+      <tr><th>配置项</th><th>默认</th><th>说明</th></tr>
+      <tr><td><code>enableMiddleClick</code></td><td>true</td><td>是否允许鼠标中键整理</td></tr>
+      <tr><td><code>showChestButtons</code></td><td>true</td><td>容器标题栏是否显示排序按钮</td></tr>
+      <tr><td><code>enableSortingOnPickup</code></td><td>false</td><td>拾取物品后自动整理一次（较耗性能，慎用）</td></tr>
+      <tr><td><code>enableAutoEquipArmor</code></td><td>false</td><td>整理时自动把更好的盔甲换到盔甲槽</td></tr>
+      <tr><td><code>enableAutoRefill</code></td><td>true</td><td>自动装填总开关</td></tr>
+      <tr><td><code>autoRefillBeforeBreak</code></td><td>false</td><td>工具彻底损坏前提前替换</td></tr>
+      <tr><td><code>autoRefillDamageThreshhold</code></td><td>5</td><td>剩余耐久低于该值时替换（数值越大越早换）</td></tr>
+      <tr><td><code>invertToolDamageSorting</code></td><td>true</td><td>整理工具时耐久高的排前面</td></tr>
+      <tr><td><code>enableShortcuts</code></td><td>true</td><td>修饰键快捷移动总开关</td></tr>
+      <tr><td><code>shortcutKeyOneItem</code></td><td>LCONTROL, RCONTROL</td><td>“只移动 1 个”的修饰键</td></tr>
+      <tr><td><code>shortcutKeyAllItems</code></td><td>LCONTROL+LSHIFT, RCONTROL+RSHIFT</td><td>“移动所有同类”的修饰键</td></tr>
+      <tr><td><code>shortcutKeyEverything</code></td><td>SPACE</td><td>“移动区域内所有物品”的修饰键</td></tr>
+      <tr><td><code>shortcutKeyToUpperSection</code></td><td>UP</td><td>“移到上方区段”的键</td></tr>
+      <tr><td><code>shortcutKeyToLowerSection</code></td><td>DOWN</td><td>“移到下方区段”的键</td></tr>
+      <tr><td><code>shortcutKeyDrop</code></td><td>LALT, RALT</td><td>“丢弃”的修饰键</td></tr>
+      <tr><td><code>enableToolTipTreePath</code></td><td>false</td><td>物品悬浮提示里显示它在物品树中的路径，调试规则时很有用</td></tr>
+      <tr><td><code>enableSounds</code></td><td>true</td><td>整理时播放点击音效</td></tr>
+      <tr><td><code>enableServerItemSwap</code></td><td>false</td><td>允许把快捷栏交换操作发给服务器处理（部分服务器需要）</td></tr>
+      <tr><td><code>enableConfigLoadedMesssage</code></td><td>false</td><td>进入世界时在聊天栏提示配置已加载</td></tr>
+      <tr><td><code>version</code></td><td>自动写入</td><td>配置对应的模组版本，请勿手动修改</td></tr>
+    </table>
+    <div class="warn">
+      <span class="label">注意</span>
+      <span class="tipbody">把 <code>enableShortcuts</code> 设为 false 只会关闭修饰键移动，不会关闭 R 键和中键整理；后者由 <code>enableMiddleClick</code> 控制。</span>
+    </div>
+
+    <h2 id="refill-advanced">自动装填细节</h2>
+    <p>自动装填只管你手上那一格：食物吃完了、方块用光了、工具快坏了，就从背包里找个一样的换上。它不会顺手帮你重排快捷栏。</p>
+    <ul>
+      <li><code>enableAutoRefill=false</code> 可完全关闭；<code>autoRefillBeforeBreak=true</code> 会在工具损坏前提前换</li>
+      <li><code>autoRefillDamageThreshhold</code> 越大越早换；只对工具类物品生效</li>
+      <li>规则里的 <code>autorefill &lt;关键字&gt;</code> 可以限制哪些物品允许被补货</li>
+      <li><code>FROZEN</code> 的格子不会被自动装填当作来源，也不会被写入</li>
+    </ul>
+
+    <h2 id="mp">多人游戏与服务器</h2>
+    <p>这是纯客户端模组。整理靠模拟鼠标点击完成，服务器看到的只是普通点击，所以绝大多数服务器不需要装它。</p>
+    <ul>
+      <li>服务器装了反作弊或对点击频率有限制时，整理大箱子可能被拒绝；可以分几次整理</li>
+      <li>个别服务器会校验快捷栏交换，此时把 <code>enableServerItemSwap</code> 设为 true</li>
+      <li>配置、规则、物品树都保存在客户端 <code>config/InvTweaks/</code>，不会同步到服务器</li>
+    </ul>
+
+    <h2 id="versions">版本与运行环境</h2>
+    <table>
+      <tr><th>游戏版本</th><th>加载器</th><th>Java</th><th>说明</th></tr>
+      <tr><td>1.20.1</td><td>Forge 47.x / NeoForge</td><td>17</td><td>同一 jar 同时支持 Forge 与 NeoForge 1.20.1</td></tr>
+      <tr><td>1.21 ~ 1.21.11</td><td>NeoForge 21.x / Fabric</td><td>21</td><td>按小版本分别发布</td></tr>
+      <tr><td>26.1.2 / 26.2</td><td>NeoForge 26.x / Fabric</td><td>25</td><td>26.x 使用新的 GUI 渲染 API</td></tr>
+      <tr><td>26.3</td><td>NeoForge 26.x / Fabric</td><td>25</td><td>修复了文件/链接打开方式</td></tr>
+    </table>
+    <p>jar 文件名里写着加载器、游戏版本和模组版本：<code>inventorytweaksremaked-&lt;loader&gt;-&lt;mc version&gt;-&lt;mod version&gt;.jar</code>。小版本装错，启动时一般会直接报依赖或类找不到。</p>
+
+    <h2 id="troubleshooting">故障排查</h2>
+    <table>
+      <tr><th>现象</th><th>排查方向</th></tr>
+      <tr><td>启动时提示模组无法加载</td><td>确认加载器、游戏小版本、Java 版本三者匹配；查看 <code>logs/latest.log</code> 第一条错误</td></tr>
+      <tr><td>聊天栏提示「Mod 无法工作，因为找不到…」</td><td>jar 内缺少默认配置资源，通常是打包问题；删除 <code>config/InvTweaks/</code> 后重启会自动重建</td></tr>
+      <tr><td>R 键没反应</td><td>检查按键是否被其他模组占用；确认当前界面允许整理；鼠标要停在格子上</td></tr>
+      <tr><td>中键没反应</td><td>检查 <code>enableMiddleClick</code>；某些模组也绑定了中键，会抢走点击</td></tr>
+      <tr><td>按钮不显示</td><td>容器被识别为不支持；检查兼容性 XML 或该模组是否提供了槽位 API</td></tr>
+      <tr><td>规则不生效</td><td>关键字拼写、优先级覆盖、物品树归类；打开 <code>enableToolTipTreePath</code> 辅助确认</td></tr>
+      <tr><td>整理后物品进了错误区段</td><td>先用 1.2.0 及以上版本；仍异常时记录 <code>logs/latest.log</code> 与容器模组名称反馈</td></tr>
+      <tr><td>文字/按钮错位</td><td>GUI 缩放或资源包导致；换回默认缩放测试</td></tr>
+    </table>
+
+    <h2 id="glossary">术语表</h2>
+    <table>
+      <tr><th>术语</th><th>含义</th></tr>
+      <tr><td>区域（section）</td><td>容器区、玩家背包、快捷栏、盔甲槽、合成格等逻辑分区</td></tr>
+      <tr><td>方案（profile）</td><td>规则文件里用 <code>名字:</code> 分隔的一套规则，可用 R+数字切换</td></tr>
+      <tr><td>物品树（tree）</td><td>定义物品类别与先后顺序的 XML/文本文件</td></tr>
+      <tr><td>锁定（LOCKED）</td><td>该格默认不接收其他物品，但可被更具体规则覆盖</td></tr>
+      <tr><td>冻结（FROZEN）</td><td>该格物品完全不动，整理与自动装填都跳过</td></tr>
+      <tr><td>自动装填</td><td>手持物品耗尽/将损坏时从背包自动补货</td></tr>
+    </table>
 
     <h2 id="faq">常见问题</h2>
     <h3>聊天栏提示「Mod 无法工作，因为找不到…」</h3>
@@ -522,16 +728,31 @@ autorefill tool</code></pre>
       <li><a href="#keys">快捷键</a></li>
       <li><a href="#refill">自动装填</a></li>
       <li><a href="#files">配置文件</a></li>
-      <li><a href="#rules">排序规则</a></li>
-      <li class="sub"><a href="#rules-targets">区域写法</a></li>
-      <li class="sub"><a href="#rules-modifiers">修饰符</a></li>
-      <li class="sub"><a href="#rules-keywords">关键字</a></li>
-      <li class="sub"><a href="#rules-locked">锁定与冻结</a></li>
-      <li class="sub"><a href="#rules-configs">多套方案</a></li>
-      <li><a href="#tree">物品树</a></li>
-      <li class="sub"><a href="#tree-custom">自定义类别</a></li>
-      <li class="sub"><a href="#tree-damage">ID 与变种</a></li>
+      <li><a href="#rules">排序规则</a>
+        <ul class="sublist">
+          <li><a href="#rules-targets">区域写法</a></li>
+          <li><a href="#rules-modifiers">修饰符</a></li>
+          <li><a href="#rules-keywords">关键字</a></li>
+          <li><a href="#rules-locked">锁定与冻结</a></li>
+          <li><a href="#rules-configs">多套方案</a></li>
+          <li><a href="#rules-advanced">规则进阶</a></li>
+        </ul>
+      </li>
+      <li><a href="#tree">物品树</a>
+        <ul class="sublist">
+          <li><a href="#tree-custom">自定义类别</a></li>
+          <li><a href="#tree-damage">ID 与变种</a></li>
+          <li><a href="#tree-advanced">物品树进阶</a></li>
+        </ul>
+      </li>
       <li><a href="#compat">容器兼容性</a></li>
+      <li><a href="#sorting-advanced">进阶整理行为</a></li>
+      <li><a href="#cfg">配置项参考</a></li>
+      <li><a href="#refill-advanced">自动装填细节</a></li>
+      <li><a href="#mp">多人游戏</a></li>
+      <li><a href="#versions">版本与运行环境</a></li>
+      <li><a href="#troubleshooting">故障排查</a></li>
+      <li><a href="#glossary">术语表</a></li>
       <li><a href="#faq">常见问题</a></li>
     </ul>
     <div class="meta">
@@ -544,9 +765,6 @@ autorefill tool</code></pre>
     </div>
   </aside>
 </div>
-footer">
-  Inventory Tweaks Remaked · 纯客户端模组 · 支持 Fabric / Forge / NeoForge 多版本
-</footer>
 
 <footer class="footer">
   Inventory Tweaks Remaked · 纯客户端模组 · 支持 Fabric / Forge / NeoForge 多版本

@@ -21,16 +21,23 @@ html[data-theme="dark"]{
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/jbmono-400.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/jbmono-700.woff2) format("woff2")}
 body{margin:0;background:var(--bg);color:var(--ink);
   font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased}
 a{color:var(--link);text-decoration:none}
 a:hover{color:var(--link-hover);text-decoration:underline}
-code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;
-  background:var(--code-bg);border:1px solid var(--code-border);border-radius:4px;padding:.1em .35em}
+code{font-family:"JetBrains Mono","Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Hiragino Sans GB",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;letter-spacing:0;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;
+  color:inherit;background:rgba(22,24,29,.06);border:0;border-radius:4px;padding:.08em .34em}
+html[data-theme="dark"] code{background:rgba(255,255,255,.10)}
+.warn code{background:#f9ebbe;color:#8a5a24}
+.tip code{background:rgba(11,99,197,.10)}
+html[data-theme="dark"] .warn code{background:#4a3a12;color:#f2d79a}
+html[data-theme="dark"] .tip code{background:rgba(127,182,255,.14)}
 pre{margin:16px 0;background:var(--code-bg);border:1px solid var(--code-border);border-radius:8px;
   padding:16px 18px;overflow:auto;line-height:1.6}
-pre code{background:none;border:0;padding:0;font-size:13px;white-space:pre}
+pre code{font-family:"JetBrains Mono","Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Hiragino Sans GB",ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;background:none;border:0;padding:0;font-size:13px;white-space:pre}
 
 /* slim scrollbars */
 *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
@@ -131,7 +138,8 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
 .toc li a{display:block;padding:4px 0 4px 12px;color:var(--muted);margin-left:-1px;border-left:2px solid transparent}
 .toc li a:hover{color:var(--ink);text-decoration:none}
 .toc li a.active{color:var(--link);border-left-color:var(--link);font-weight:600}
-.toc li.sub a{padding-left:24px;font-size:12.5px}
+.toc ul.sublist{border-left:1px solid var(--line);margin:0 0 0 12px;padding:0}
+.toc ul.sublist li a{padding-left:14px;font-size:12.5px}
 .meta{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:12.5px;line-height:1.8}
 .meta a{display:block}
 
@@ -206,9 +214,11 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
         <li><a href="#rules-keywords">Keywords</a></li>
         <li><a href="#rules-locked">Locked &amp; frozen</a></li>
         <li><a href="#rules-configs">Multiple configs</a></li>
+        <li><a href="#rules-advanced">Rules in depth</a></li>
         <li><a href="#tree">Item tree</a></li>
         <li><a href="#tree-custom">Custom categories</a></li>
         <li><a href="#tree-damage">IDs &amp; variants</a></li>
+        <li><a href="#tree-advanced">Tree in depth</a></li>
       </ul>
     </details>
 
@@ -216,6 +226,13 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
       <summary><span class="lbl">More</span> <svg class="chev" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></summary>
       <ul>
         <li><a href="#compat">Container compatibility</a></li>
+        <li><a href="#sorting-advanced">Advanced sorting</a></li>
+        <li><a href="#cfg">Config reference</a></li>
+        <li><a href="#refill-advanced">Auto-refill details</a></li>
+        <li><a href="#mp">Multiplayer</a></li>
+        <li><a href="#versions">Versions</a></li>
+        <li><a href="#troubleshooting">Troubleshooting</a></li>
+        <li><a href="#glossary">Glossary</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
     </details>
@@ -436,6 +453,45 @@ autorefill tool</code></pre>
       <span class="tipbody">Both styles work: <code>Default:</code> (official docs) and <code>[Default]</code> (section style). Keep one style per file.</span>
     </div>
 
+    <h2 id="rules-advanced">Sorting rules in depth</h2>
+    <p>Each line is <code>&lt;target&gt; &lt;keyword&gt;</code>: a target area plus a keyword from the item tree. More specific rules win.</p>
+    <h3>Priority and overriding</h3>
+    <ul>
+      <li>Default priority is 0; earlier lines inside a rule run first</li>
+      <li>A single slot (<code>D1 torch</code>) overrides a whole row (<code>D torch</code>) or column (<code>1 torch</code>)</li>
+      <li>Later rules with the same specificity override earlier results</li>
+      <li><code>LOCKED</code> only refuses new items; a more specific keyword rule may still place one</li>
+      <li><code>FROZEN</code> wins over everything: the slot is never touched by sorting or auto-refill</li>
+    </ul>
+    <h3>Comments and blank lines</h3>
+    <p>Lines starting with <code>#</code> are comments; blank lines are ignored.</p>
+    <h3>Common patterns</h3>
+    <pre><code># Lock the hotbar; only allow specific items
+D LOCKED
+D1 torch
+D2 food
+D3 pickaxe
+D4 sword
+
+# Put tools on the first row, best first
+A pickaxe
+A sword
+A axe
+A shovel
+
+# Keep building and decoration blocks together
+A1-C9 buildingBlocks
+A1-C9 decorationBlocks
+
+# Food on the last row
+D edibleFood</code></pre>
+    <h3>Debugging rules</h3>
+    <ul>
+      <li>Set <code>enableToolTipTreePath=true</code> to see an item's tree category in its tooltip</li>
+      <li>Unknown keywords are skipped and reported in chat and <code>logs/latest.log</code></li>
+      <li>Items missing from the tree end up at the end in default order</li>
+    </ul>
+
     <h2 id="tree">Item tree (InvTweaksTree.txt)</h2>
     <p>The item tree defines the keywords available to rules and the order of items inside a category. Order matters: with <code>D1 sword</code>, swords listed earlier are preferred.</p>
 
@@ -486,6 +542,32 @@ autorefill tool</code></pre>
       <span class="tipbody">A mistyped keyword in the item tree makes the matching rules line an invalid keyword; the game reports it in chat.</span>
     </div>
 
+    <h2 id="tree-advanced">Item tree in depth</h2>
+    <p>The tree defines what counts as the same kind of item, and the order between categories. Default sorting, rule keywords and tooltip paths all come from it.</p>
+    <h3>Structure</h3>
+    <pre><code>&lt;stuff treeVersion="1.21.1"&gt;
+  &lt;tools&gt;
+    &lt;pickaxe&gt;
+      &lt;woodenPickaxe id="minecraft:wooden_pickaxe"/&gt;
+      &lt;stonePickaxe id="minecraft:stone_pickaxe"/&gt;
+    &lt;/pickaxe&gt;
+  &lt;/tools&gt;
+&lt;/stuff&gt;</code></pre>
+    <p>The root element is <code>stuff</code>. Tag names are the keywords themselves and can nest; <code>id</code> names the actual item (namespace optional), and <code>class</code> or <code>data</code> can match by type. Writing <code>pickaxe</code> in a rule matches everything under that node.</p>
+        <h3>Extending the tree</h3>
+    <p>Drop extra <code>.tree</code> files into <code>config/InvTweaks/trees/</code>; matching categories merge and new nodes append. A tiny file is enough to classify a mod's items:</p>
+    <pre><code>&lt;stuff treeVersion="1.21.1"&gt;
+  &lt;myMod&gt;
+    &lt;specialBlock id="mymod:special_block"/&gt;
+  &lt;/myMod&gt;
+&lt;/stuff&gt;</code></pre>
+    <h3>Gotchas</h3>
+    <ul>
+      <li>A mistyped item id makes that node ignored, so the item falls back to the default position</li>
+      <li>If an item appears in several categories, the first one wins</li>
+      <li>No restart needed; save the file and sort once to reload</li>
+    </ul>
+
     <h2 id="compat">Container compatibility (InvTweaksCompatibility.xml)</h2>
     <p>This file does not exist by default; create it when needed. It tells the mod which containers should show buttons and which should show only the settings button:</p>
     <pre><code>&lt;root&gt;
@@ -495,6 +577,123 @@ autorefill tool</code></pre>
   &lt;inventory class="mod.container.MyInventoryContainer" disable_buttons="false"/&gt;
 &lt;/root&gt;</code></pre>
     <p>It only carries the most basic compatibility information and does not work with every mod; if a container misbehaves, ask its author for API support first.</p>
+
+    <h2 id="sorting-advanced">Advanced sorting behaviour</h2>
+    <p>Beyond pressing R or middle-clicking, sorting follows a few fixed rules. Knowing them explains most "why did it move my items" surprises.</p>
+
+    <h3>Which area R sorts</h3>
+    <table>
+      <tr><th>Cursor position</th><th>What gets sorted</th></tr>
+      <tr><td>Inside the container</td><td>Container only; the player inventory is untouched</td></tr>
+      <tr><td>Player inventory / hotbar</td><td>Inventory only; the container is untouched</td></tr>
+      <tr><td>Crafting input</td><td>Items are spread evenly across the crafting grid (not sorted)</td></tr>
+      <tr><td>Empty GUI space or other slots</td><td>Container and player inventory are sorted separately</td></tr>
+      <tr><td>No container open</td><td>Player inventory only</td></tr>
+    </table>
+    <p>Hovering an unsortable slot (upgrade, filter or preview slot) is treated like empty space; such slots are never touched.</p>
+
+    <h3>Middle-click algorithm cycle</h3>
+    <p>Repeated middle-clicks cycle through <strong>Default → Vertical → Horizontal → Default</strong>. Containers wider than 9 columns, or slow clicks, reset to Default to avoid odd layouts.</p>
+    <table>
+      <tr><th>Algorithm</th><th>Behaviour</th></tr>
+      <tr><td>Default</td><td>Groups items by the item tree, similar items adjacent; rule targets win</td></tr>
+      <tr><td>Vertical</td><td>Fills column by column, then moves to the next column</td></tr>
+      <tr><td>Horizontal</td><td>Fills row by row</td></tr>
+      <tr><td>Even stacks</td><td>Used for crafting grids and special cases: spreads identical items evenly</td></tr>
+    </table>
+
+    <h3>Order of operations</h3>
+    <ol>
+      <li>The held stack is put down inside the section being sorted (never into another section)</li>
+      <li>Rules run from highest to lowest priority; specific slots override whole rows/columns</li>
+      <li>Remaining items are ordered by the item tree and merged</li>
+      <li>Slots marked <code>LOCKED</code> / <code>FROZEN</code> are left alone</li>
+    </ol>
+
+    <h3>Modded containers (Sophisticated Storage/Backpacks etc.)</h3>
+    <ul>
+      <li>Sections are built from real player-inventory slots, not "the last 36 slots"</li>
+      <li>Upgrade, filter, settings and preview slots are excluded from the sortable container area</li>
+      <li>Sorting a container never pushes items into upgrade slots or the player inventory</li>
+      <li>Large stacks (stack upgrades) merge up to the slot's real capacity instead of 64</li>
+    </ul>
+
+    <h2 id="cfg">Configuration reference (InvTweaks.cfg)</h2>
+    <p>Plain <code>key=value</code> text; save the file and switch back to the game, no restart needed.</p>
+    <table>
+      <tr><th>Key</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>enableMiddleClick</code></td><td>true</td><td>Enable middle-click sorting</td></tr>
+      <tr><td><code>showChestButtons</code></td><td>true</td><td>Show the sorting buttons on container titles</td></tr>
+      <tr><td><code>enableSortingOnPickup</code></td><td>false</td><td>Sort once after picking items up (costly, use with care)</td></tr>
+      <tr><td><code>enableAutoEquipArmor</code></td><td>false</td><td>Move better armour into the armour slots while sorting</td></tr>
+      <tr><td><code>enableAutoRefill</code></td><td>true</td><td>Master switch for auto-refill</td></tr>
+      <tr><td><code>autoRefillBeforeBreak</code></td><td>false</td><td>Swap tools before they break</td></tr>
+      <tr><td><code>autoRefillDamageThreshhold</code></td><td>5</td><td>Swap when remaining durability falls below this value</td></tr>
+      <tr><td><code>invertToolDamageSorting</code></td><td>true</td><td>Sort tools with the highest durability first</td></tr>
+      <tr><td><code>enableShortcuts</code></td><td>true</td><td>Master switch for modifier-click transfers</td></tr>
+      <tr><td><code>shortcutKeyOneItem</code></td><td>LCONTROL, RCONTROL</td><td>Modifier for "move one item"</td></tr>
+      <tr><td><code>shortcutKeyAllItems</code></td><td>LCONTROL+LSHIFT, RCONTROL+RSHIFT</td><td>Modifier for "move all of this type"</td></tr>
+      <tr><td><code>shortcutKeyEverything</code></td><td>SPACE</td><td>Modifier for "move everything in the area"</td></tr>
+      <tr><td><code>shortcutKeyToUpperSection</code></td><td>UP</td><td>Move to the upper section</td></tr>
+      <tr><td><code>shortcutKeyToLowerSection</code></td><td>DOWN</td><td>Move to the lower section</td></tr>
+      <tr><td><code>shortcutKeyDrop</code></td><td>LALT, RALT</td><td>Modifier for dropping items</td></tr>
+      <tr><td><code>enableToolTipTreePath</code></td><td>false</td><td>Show the item's tree path in tooltips (useful for debugging rules)</td></tr>
+      <tr><td><code>enableSounds</code></td><td>true</td><td>Play click sounds while sorting</td></tr>
+      <tr><td><code>enableServerItemSwap</code></td><td>false</td><td>Let the server perform hotbar swaps (needed on some servers)</td></tr>
+      <tr><td><code>enableConfigLoadedMesssage</code></td><td>false</td><td>Print a chat note when the config is loaded</td></tr>
+      <tr><td><code>version</code></td><td>auto</td><td>Mod version the config belongs to; do not edit</td></tr>
+    </table>
+
+    <h2 id="refill-advanced">Auto-refill details</h2>
+    <p>Auto-refill only works on the currently held slot: when food is eaten, blocks run out or a tool is almost broken, a matching item is swapped in from the inventory. It does not rearrange your hotbar.</p>
+    <ul>
+      <li><code>enableAutoRefill=false</code> turns it off; <code>autoRefillBeforeBreak=true</code> swaps before the tool breaks</li>
+      <li>Higher <code>autoRefillDamageThreshhold</code> swaps earlier; tools only</li>
+      <li><code>autorefill &lt;keyword&gt;</code> rules restrict which items may be refilled</li>
+      <li><code>FROZEN</code> slots are neither sources nor targets</li>
+    </ul>
+
+    <h2 id="mp">Multiplayer and servers</h2>
+    <p>This is a client-side mod: sorting is performed by simulated clicks, so servers only see normal clicks and do not need the mod.</p>
+    <ul>
+      <li>Anti-cheat or click-rate limits may reject large sorts; split them into several passes</li>
+      <li>If a server validates hotbar swaps, set <code>enableServerItemSwap=true</code></li>
+      <li>Configs, rules and trees stay in the client <code>config/InvTweaks/</code> and are not synced</li>
+    </ul>
+
+    <h2 id="versions">Versions and requirements</h2>
+    <table>
+      <tr><th>Game</th><th>Loader</th><th>Java</th><th>Notes</th></tr>
+      <tr><td>1.20.1</td><td>Forge 47.x / NeoForge</td><td>17</td><td>One jar supports both Forge and NeoForge 1.20.1</td></tr>
+      <tr><td>1.21 – 1.21.11</td><td>NeoForge 21.x / Fabric</td><td>21</td><td>Released per minor version</td></tr>
+      <tr><td>26.1.2 / 26.2</td><td>NeoForge 26.x / Fabric</td><td>25</td><td>Uses the new GUI rendering API</td></tr>
+      <tr><td>26.3</td><td>NeoForge 26.x / Fabric</td><td>25</td><td>Fixed file/link opening</td></tr>
+    </table>
+    <p>File names encode everything: <code>inventorytweaksremaked-&lt;loader&gt;-&lt;mc version&gt;-&lt;mod version&gt;.jar</code>. A mismatched minor version usually fails at startup with missing classes/dependencies.</p>
+
+    <h2 id="troubleshooting">Troubleshooting</h2>
+    <table>
+      <tr><th>Symptom</th><th>Check</th></tr>
+      <tr><td>Mod fails to load at startup</td><td>Loader, exact game version and Java version; first error in <code>logs/latest.log</code></td></tr>
+      <tr><td>"Mod can't work because it couldn't find…" in chat</td><td>Default config resource missing from the jar (packaging issue); delete <code>config/InvTweaks/</code> and restart</td></tr>
+      <tr><td>R does nothing</td><td>Key conflict, screen not sortable, cursor not over a slot</td></tr>
+      <tr><td>Middle click does nothing</td><td><code>enableMiddleClick</code>; another mod may capture the middle button</td></tr>
+      <tr><td>Buttons missing</td><td>Container unsupported; check the compatibility XML or the mod's slot API</td></tr>
+      <tr><td>Rules ignored</td><td>Keyword spelling, priority overrides, tree placement; enable <code>enableToolTipTreePath</code></td></tr>
+      <tr><td>Items end up in the wrong section</td><td>Use 1.2.0+; if it persists, report with <code>logs/latest.log</code> and the container mod</td></tr>
+      <tr><td>Misaligned text/buttons</td><td>GUI scale or resource pack; test with defaults</td></tr>
+    </table>
+
+    <h2 id="glossary">Glossary</h2>
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>Section</td><td>Logical area: container, inventory, hotbar, armour, crafting grid…</td></tr>
+      <tr><td>Profile</td><td>A named rule set introduced by <code>name:</code>; switch with R + number</td></tr>
+      <tr><td>Item tree</td><td>The file defining item categories and their order</td></tr>
+      <tr><td>LOCKED</td><td>The slot refuses new items unless a more specific rule targets it</td></tr>
+      <tr><td>FROZEN</td><td>The slot is never touched by sorting or auto-refill</td></tr>
+      <tr><td>Auto-refill</td><td>Automatically restocking the held item from the inventory</td></tr>
+    </table>
 
     <h2 id="faq">FAQ</h2>
     <h3>Chat says “Mod can't work because it couldn't find…”</h3>
@@ -523,16 +722,31 @@ autorefill tool</code></pre>
       <li><a href="#keys">Shortcuts</a></li>
       <li><a href="#refill">Auto-refill</a></li>
       <li><a href="#files">Configuration files</a></li>
-      <li><a href="#rules">Sorting rules</a></li>
-      <li class="sub"><a href="#rules-targets">Targets</a></li>
-      <li class="sub"><a href="#rules-modifiers">Modifiers</a></li>
-      <li class="sub"><a href="#rules-keywords">Keywords</a></li>
-      <li class="sub"><a href="#rules-locked">Locked &amp; frozen</a></li>
-      <li class="sub"><a href="#rules-configs">Multiple profiles</a></li>
-      <li><a href="#tree">Item tree</a></li>
-      <li class="sub"><a href="#tree-custom">Custom categories</a></li>
-      <li class="sub"><a href="#tree-damage">IDs &amp; variants</a></li>
+      <li><a href="#rules">Sorting rules</a>
+        <ul class="sublist">
+          <li><a href="#rules-targets">Targets</a></li>
+          <li><a href="#rules-modifiers">Modifiers</a></li>
+          <li><a href="#rules-keywords">Keywords</a></li>
+          <li><a href="#rules-locked">Locked &amp; frozen</a></li>
+          <li><a href="#rules-configs">Multiple profiles</a></li>
+          <li><a href="#rules-advanced">Rules in depth</a></li>
+        </ul>
+      </li>
+      <li><a href="#tree">Item tree</a>
+        <ul class="sublist">
+          <li><a href="#tree-custom">Custom categories</a></li>
+          <li><a href="#tree-damage">IDs &amp; variants</a></li>
+          <li><a href="#tree-advanced">Tree in depth</a></li>
+        </ul>
+      </li>
       <li><a href="#compat">Container compatibility</a></li>
+      <li><a href="#sorting-advanced">Advanced sorting</a></li>
+      <li><a href="#cfg">Config reference</a></li>
+      <li><a href="#refill-advanced">Auto-refill details</a></li>
+      <li><a href="#mp">Multiplayer</a></li>
+      <li><a href="#versions">Versions</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+      <li><a href="#glossary">Glossary</a></li>
       <li><a href="#faq">FAQ</a></li>
     </ul>
     <div class="meta">

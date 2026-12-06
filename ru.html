@@ -21,16 +21,23 @@ html[data-theme="dark"]{
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/jbmono-400.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/jbmono-700.woff2) format("woff2")}
 body{margin:0;background:var(--bg);color:var(--ink);
   font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased}
 a{color:var(--link);text-decoration:none}
 a:hover{color:var(--link-hover);text-decoration:underline}
-code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;
-  background:var(--code-bg);border:1px solid var(--code-border);border-radius:4px;padding:.1em .35em}
+code{font-family:"JetBrains Mono","Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Hiragino Sans GB",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;letter-spacing:0;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;
+  color:inherit;background:rgba(22,24,29,.06);border:0;border-radius:4px;padding:.08em .34em}
+html[data-theme="dark"] code{background:rgba(255,255,255,.10)}
+.warn code{background:#f9ebbe;color:#8a5a24}
+.tip code{background:rgba(11,99,197,.10)}
+html[data-theme="dark"] .warn code{background:#4a3a12;color:#f2d79a}
+html[data-theme="dark"] .tip code{background:rgba(127,182,255,.14)}
 pre{margin:16px 0;background:var(--code-bg);border:1px solid var(--code-border);border-radius:8px;
   padding:16px 18px;overflow:auto;line-height:1.6}
-pre code{background:none;border:0;padding:0;font-size:13px;white-space:pre}
+pre code{font-family:"JetBrains Mono","Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Hiragino Sans GB",ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;background:none;border:0;padding:0;font-size:13px;white-space:pre}
 
 /* slim scrollbars */
 *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
@@ -131,7 +138,8 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
 .toc li a{display:block;padding:4px 0 4px 12px;color:var(--muted);margin-left:-1px;border-left:2px solid transparent}
 .toc li a:hover{color:var(--ink);text-decoration:none}
 .toc li a.active{color:var(--link);border-left-color:var(--link);font-weight:600}
-.toc li.sub a{padding-left:24px;font-size:12.5px}
+.toc ul.sublist{border-left:1px solid var(--line);margin:0 0 0 12px;padding:0}
+.toc ul.sublist li a{padding-left:14px;font-size:12.5px}
 .meta{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:12.5px;line-height:1.8}
 .meta a{display:block}
 
@@ -203,9 +211,11 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
         <li><a href="#rules-keywords">Ключевые слова</a></li>
         <li><a href="#rules-locked">Блокировка и заморозка</a></li>
         <li><a href="#rules-configs">Несколько профилей</a></li>
+        <li><a href="#rules-advanced">Правила подробно</a></li>
         <li><a href="#tree">Дерево предметов</a></li>
         <li><a href="#tree-custom">Свои категории</a></li>
         <li><a href="#tree-damage">ID и варианты</a></li>
+        <li><a href="#tree-advanced">Дерево подробно</a></li>
       </ul>
     </details>
 
@@ -213,6 +223,13 @@ svg.ico{border:1px solid var(--line);border-radius:4px;image-rendering:pixelated
       <summary><span class="lbl">Прочее</span> <svg class="chev" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></summary>
       <ul>
         <li><a href="#compat">Совместимость контейнеров</a></li>
+        <li><a href="#sorting-advanced">Расширенная сортировка</a></li>
+        <li><a href="#cfg">Справочник настроек</a></li>
+        <li><a href="#refill-advanced">Автопополнение</a></li>
+        <li><a href="#mp">Мультиплеер</a></li>
+        <li><a href="#versions">Версии</a></li>
+        <li><a href="#troubleshooting">Решение проблем</a></li>
+        <li><a href="#glossary">Глоссарий</a></li>
         <li><a href="#faq">Вопросы и ответы</a></li>
       </ul>
     </details>
@@ -433,6 +450,38 @@ autorefill tool</code></pre>
       <span class="tipbody">Поддерживаются оба стиля: <code>Default:</code> (документация) и <code>[Default]</code> (секции). В одном файле придерживайтесь одного.</span>
     </div>
 
+    <h2 id="rules-advanced">Правила сортировки подробно</h2>
+    <p>Каждая строка — <code>&lt;цель&gt; &lt;ключевое слово&gt;</code>. Чем конкретнее правило, тем выше приоритет.</p>
+    <h3>Приоритет и переопределение</h3>
+    <ul>
+      <li>Приоритет по умолчанию 0; конкретный слот важнее строки/столбца</li>
+      <li><code>LOCKED</code> запрещает новые предметы, но более точное правило может положить предмет</li>
+      <li><code>FROZEN</code> абсолютен: ни сортировка, ни автопополнение</li>
+    </ul>
+    <h3>Комментарии</h3>
+    <p>Строки, начинающиеся с <code>#</code>, — комментарии; пустые строки игнорируются.</p>
+    <h3>Примеры</h3>
+    <pre><code># Заблокировать хотбар
+D LOCKED
+D1 torch
+D2 food
+D3 pickaxe
+
+# Инструменты в первой строке
+A pickaxe
+A sword
+A axe
+A shovel
+
+# Строительные блоки вместе
+A1-C9 buildingBlocks
+A1-C9 decorationBlocks</code></pre>
+    <h3>Отладка</h3>
+    <ul>
+      <li><code>enableToolTipTreePath=true</code> показывает категорию предмета</li>
+      <li>Неизвестные ключевые слова игнорируются и пишутся в чат и <code>logs/latest.log</code></li>
+    </ul>
+
     <h2 id="tree">Дерево предметов (InvTweaksTree.txt)</h2>
     <p>Дерево задаёт ключевые слова для правил и порядок предметов внутри категории. Порядок важен: при <code>D1 sword</code> предпочтение отдаётся мечам, указанным выше.</p>
 
@@ -483,6 +532,19 @@ autorefill tool</code></pre>
       <span class="tipbody">Опечатка в ключевом слове дерева делает соответствующую строку правил недействительной; игра сообщает об этом в чате.</span>
     </div>
 
+    <h2 id="tree-advanced">Дерево предметов подробно</h2>
+    <pre><code>&lt;stuff treeVersion="1.21.1"&gt;
+  &lt;tools&gt;
+    &lt;pickaxe&gt;
+      &lt;woodenPickaxe id="minecraft:wooden_pickaxe"/&gt;
+      &lt;stonePickaxe id="minecraft:stone_pickaxe"/&gt;
+    &lt;/pickaxe&gt;
+  &lt;/tools&gt;
+&lt;/stuff&gt;</code></pre>
+    <p>Корневой элемент — <code>stuff</code>; имя тега и есть ключевое слово, вложенность допускается. <code>id</code> задаёт предмет (пространство имён можно опустить), а <code>class</code> или <code>data</code> позволяют отбирать по типу. Запись <code>pickaxe</code> в правиле охватывает всё внутри этого узла.</p>
+    
+    <p>Дополнительные <code>.tree</code> файлы в <code>config/InvTweaks/trees/</code> расширяют дерево; одноимённые категории объединяются.</p>
+
     <h2 id="compat">Совместимость контейнеров (InvTweaksCompatibility.xml)</h2>
     <p>По умолчанию файла нет; создайте его при необходимости. Он указывает, у каких контейнеров показывать кнопки:</p>
     <pre><code>&lt;root&gt;
@@ -492,6 +554,110 @@ autorefill tool</code></pre>
   &lt;inventory class="mod.container.MyInventoryContainer" disable_buttons="false"/&gt;
 &lt;/root&gt;</code></pre>
     <p>Он передаёт лишь базовую информацию и работает не со всеми модами; при проблемах с контейнером сначала обратитесь к автору мода за поддержкой API.</p>
+
+    <h2 id="sorting-advanced">Расширенное поведение сортировки</h2>
+    <p>Помимо R и средней кнопки, сортировка подчиняется фиксированным правилам, которые объясняют большинство неожиданных перемещений.</p>
+    <h3>Что сортирует R</h3>
+    <table>
+      <tr><th>Курсор</th><th>Что сортируется</th></tr>
+      <tr><td>В контейнере</td><td>Только контейнер, инвентарь не трогается</td></tr>
+      <tr><td>Инвентарь / хотбар</td><td>Только инвентарь</td></tr>
+      <tr><td>Сетка крафта</td><td>Равномерное распределение предметов (не сортировка)</td></tr>
+      <tr><td>Пустое место GUI</td><td>Контейнер и инвентарь по отдельности</td></tr>
+      <tr><td>Контейнер не открыт</td><td>Только инвентарь</td></tr>
+    </table>
+    <p>Несортируемые слоты (улучшения, фильтры, предпросмотр) игнорируются.</p>
+    <h3>Цикл средней кнопки</h3>
+    <p>Повторные нажатия переключают <strong>По умолчанию → Вертикально → Горизонтально → По умолчанию</strong>. Контейнер шире 9 колонок или редкие нажатия сбрасывают режим.</p>
+    <h3>Порядок действий</h3>
+    <ol>
+      <li>Предмет в руке кладётся в сортируемую секцию (никогда в другую)</li>
+      <li>Правила применяются по убыванию приоритета; конкретный слот важнее строки/столбца</li>
+      <li>Остальное сортируется по дереву предметов и объединяется</li>
+      <li>Слоты <code>LOCKED</code> / <code>FROZEN</code> не трогаются</li>
+    </ol>
+    <h3>Модовые контейнеры (Sophisticated Storage и др.)</h3>
+    <ul>
+      <li>Секции строятся по реальным слотам игрока, а не по «последним 36»</li>
+      <li>Слоты улучшений, фильтров, настроек и предпросмотра исключены</li>
+      <li>Сортировка контейнера не кладёт предметы в улучшения или инвентарь</li>
+      <li>Большие стопки объединяются до реальной ёмкости слота, а не до 64</li>
+    </ul>
+
+    <h2 id="cfg">Справочник настроек (InvTweaks.cfg)</h2>
+    <table>
+      <tr><th>Ключ</th><th>По умолчанию</th><th>Значение</th></tr>
+      <tr><td><code>enableMiddleClick</code></td><td>true</td><td>Сортировка средней кнопкой</td></tr>
+      <tr><td><code>showChestButtons</code></td><td>true</td><td>Кнопки сортировки у контейнеров</td></tr>
+      <tr><td><code>enableSortingOnPickup</code></td><td>false</td><td>Сортировать после подбора (затратно)</td></tr>
+      <tr><td><code>enableAutoEquipArmor</code></td><td>false</td><td>Надевать лучшую броню при сортировке</td></tr>
+      <tr><td><code>enableAutoRefill</code></td><td>true</td><td>Главный переключатель автопополнения</td></tr>
+      <tr><td><code>autoRefillBeforeBreak</code></td><td>false</td><td>Менять инструмент до поломки</td></tr>
+      <tr><td><code>autoRefillDamageThreshhold</code></td><td>5</td><td>Менять при остатке прочности ниже значения</td></tr>
+      <tr><td><code>invertToolDamageSorting</code></td><td>true</td><td>Сначала более прочные инструменты</td></tr>
+      <tr><td><code>enableShortcuts</code></td><td>true</td><td>Главный переключатель переноса с модификаторами</td></tr>
+      <tr><td><code>shortcutKeyOneItem</code></td><td>LCONTROL, RCONTROL</td><td>Перенос одного предмета</td></tr>
+      <tr><td><code>shortcutKeyAllItems</code></td><td>LCONTROL+LSHIFT, RCONTROL+RSHIFT</td><td>Перенос всех такого типа</td></tr>
+      <tr><td><code>shortcutKeyEverything</code></td><td>SPACE</td><td>Перенос всего в области</td></tr>
+      <tr><td><code>shortcutKeyToUpperSection</code></td><td>UP</td><td>В верхнюю секцию</td></tr>
+      <tr><td><code>shortcutKeyToLowerSection</code></td><td>DOWN</td><td>В нижнюю секцию</td></tr>
+      <tr><td><code>shortcutKeyDrop</code></td><td>LALT, RALT</td><td>Выбросить</td></tr>
+      <tr><td><code>enableToolTipTreePath</code></td><td>false</td><td>Путь в дереве в подсказке (отладка)</td></tr>
+      <tr><td><code>enableSounds</code></td><td>true</td><td>Звук кликов при сортировке</td></tr>
+      <tr><td><code>enableServerItemSwap</code></td><td>false</td><td>Обмен хотбара через сервер</td></tr>
+      <tr><td><code>enableConfigLoadedMesssage</code></td><td>false</td><td>Сообщение о загрузке конфига в чат</td></tr>
+      <tr><td><code>version</code></td><td>авто</td><td>Версия мода; не менять</td></tr>
+    </table>
+
+    <h2 id="refill-advanced">Подробности автопополнения</h2>
+    <ul>
+      <li>Работает только с предметом в руке; хотбар не переставляет</li>
+      <li><code>enableAutoRefill=false</code> отключает; <code>autoRefillBeforeBreak=true</code> меняет инструмент до поломки</li>
+      <li>Больший <code>autoRefillDamageThreshhold</code> — раньше замена; только инструменты</li>
+      <li>Правила <code>autorefill &lt;ключевое слово&gt;</code> ограничивают предметы</li>
+      <li>Слоты <code>FROZEN</code> не служат источником</li>
+    </ul>
+
+    <h2 id="mp">Мультиплеер и серверы</h2>
+    <p>Мод клиентский: сортировка имитирует обычные клики, серверу мод не нужен.</p>
+    <ul>
+      <li>Античит или лимит кликов может отклонить большую сортировку; сортируйте частями</li>
+      <li>Если сервер проверяет обмен хотбара, включите <code>enableServerItemSwap=true</code></li>
+      <li>Конфиги, правила и дерево хранятся в клиентском <code>config/InvTweaks/</code></li>
+    </ul>
+
+    <h2 id="versions">Версии и окружение</h2>
+    <table>
+      <tr><th>Игра</th><th>Загрузчик</th><th>Java</th><th>Примечания</th></tr>
+      <tr><td>1.20.1</td><td>Forge 47.x / NeoForge</td><td>17</td><td>Один jar для Forge и NeoForge</td></tr>
+      <tr><td>1.21 – 1.21.11</td><td>NeoForge 21.x / Fabric</td><td>21</td><td>Отдельно для каждой минорной версии</td></tr>
+      <tr><td>26.1.2 / 26.2</td><td>NeoForge 26.x / Fabric</td><td>25</td><td>Новый API отрисовки GUI</td></tr>
+      <tr><td>26.3</td><td>NeoForge 26.x / Fabric</td><td>25</td><td>Исправлено открытие файлов/ссылок</td></tr>
+    </table>
+    <p>Имя файла содержит всё: <code>inventorytweaksremaked-&lt;loader&gt;-&lt;mc version&gt;-&lt;mod version&gt;.jar</code>.</p>
+
+    <h2 id="troubleshooting">Решение проблем</h2>
+    <table>
+      <tr><th>Симптом</th><th>Что проверить</th></tr>
+      <tr><td>Мод не загружается</td><td>Загрузчик, точная версия игры и Java; первая ошибка в <code>logs/latest.log</code></td></tr>
+      <tr><td>«Mod can't work because it couldn't find…»</td><td>Нет ресурса конфига по умолчанию; удалить <code>config/InvTweaks/</code> и перезапустить</td></tr>
+      <tr><td>R не работает</td><td>Конфликт клавиш, экран не поддерживает сортировку, курсор не над слотом</td></tr>
+      <tr><td>Средняя кнопка не работает</td><td><code>enableMiddleClick</code>; другой мод может перехватывать кнопку</td></tr>
+      <tr><td>Кнопок нет</td><td>Контейнер не поддерживается; проверьте XML совместимости</td></tr>
+      <tr><td>Правила не действуют</td><td>Опечатки, приоритет, дерево; включите <code>enableToolTipTreePath</code></td></tr>
+      <tr><td>Предметы попадают в чужую секцию</td><td>Используйте 1.2.0+; иначе приложите <code>logs/latest.log</code> и имя мода контейнера</td></tr>
+    </table>
+
+    <h2 id="glossary">Глоссарий</h2>
+    <table>
+      <tr><th>Термин</th><th>Значение</th></tr>
+      <tr><td>Секция</td><td>Логическая область: контейнер, инвентарь, хотбар, броня, крафт…</td></tr>
+      <tr><td>Профиль</td><td>Набор правил, вводимый <code>имя:</code>; переключение R + цифра</td></tr>
+      <tr><td>Дерево предметов</td><td>Файл категорий и их порядка</td></tr>
+      <tr><td>LOCKED</td><td>Слот не принимает новые предметы, кроме более точного правила</td></tr>
+      <tr><td>FROZEN</td><td>Слот не трогается вообще</td></tr>
+      <tr><td>Автопополнение</td><td>Автоматическое пополнение предмета в руке из инвентаря</td></tr>
+    </table>
 
     <h2 id="faq">Вопросы и ответы</h2>
     <h3>В чате «Mod can't work because it couldn't find…»</h3>
@@ -520,16 +686,31 @@ autorefill tool</code></pre>
       <li><a href="#keys">Горячие клавиши</a></li>
       <li><a href="#refill">Автопополнение</a></li>
       <li><a href="#files">Конфигурация</a></li>
-      <li><a href="#rules">Правила сортировки</a></li>
-      <li class="sub"><a href="#rules-targets">Области</a></li>
-      <li class="sub"><a href="#rules-modifiers">Модификаторы</a></li>
-      <li class="sub"><a href="#rules-keywords">Ключевые слова</a></li>
-      <li class="sub"><a href="#rules-locked">Блокировка и заморозка</a></li>
-      <li class="sub"><a href="#rules-configs">Профили</a></li>
-      <li><a href="#tree">Дерево предметов</a></li>
-      <li class="sub"><a href="#tree-custom">Свои категории</a></li>
-      <li class="sub"><a href="#tree-damage">ID и варианты</a></li>
+      <li><a href="#rules">Правила сортировки</a>
+        <ul class="sublist">
+          <li><a href="#rules-targets">Области</a></li>
+          <li><a href="#rules-modifiers">Модификаторы</a></li>
+          <li><a href="#rules-keywords">Ключевые слова</a></li>
+          <li><a href="#rules-locked">Блокировка и заморозка</a></li>
+          <li><a href="#rules-configs">Профили</a></li>
+          <li><a href="#rules-advanced">Правила подробно</a></li>
+        </ul>
+      </li>
+      <li><a href="#tree">Дерево предметов</a>
+        <ul class="sublist">
+          <li><a href="#tree-custom">Свои категории</a></li>
+          <li><a href="#tree-damage">ID и варианты</a></li>
+          <li><a href="#tree-advanced">Дерево подробно</a></li>
+        </ul>
+      </li>
       <li><a href="#compat">Совместимость</a></li>
+      <li><a href="#sorting-advanced">Расширенная сортировка</a></li>
+      <li><a href="#cfg">Справочник настроек</a></li>
+      <li><a href="#refill-advanced">Автопополнение</a></li>
+      <li><a href="#mp">Мультиплеер</a></li>
+      <li><a href="#versions">Версии</a></li>
+      <li><a href="#troubleshooting">Решение проблем</a></li>
+      <li><a href="#glossary">Глоссарий</a></li>
       <li><a href="#faq">Вопросы и ответы</a></li>
     </ul>
     <div class="meta">
